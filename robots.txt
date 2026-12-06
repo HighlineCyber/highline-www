@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://highline.com.pl/sitemap.xml

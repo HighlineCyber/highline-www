@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dotacje na szkolenia – Highline</title>
+  <meta name="description" content="Aktualne nabory na dofinansowanie szkoleń dla firm według województw oraz nabory ogólnopolskie i branżowe (KFS, kompetencje cyfrowe, sektorowe, Akademia HR).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400..600&family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://highline.com.pl/dotacje-na-szkolenia.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:site_name" content="Highline">
+  <meta property="og:title" content="Dotacje na szkolenia – Highline">
+  <meta property="og:description" content="Aktualne nabory na dofinansowanie szkoleń dla firm według województw oraz nabory ogólnopolskie i branżowe (KFS, kompetencje cyfrowe, sektorowe, Akademia HR).">
+  <meta property="og:url" content="https://highline.com.pl/dotacje-na-szkolenia.html">
+  <meta property="og:image" content="https://highline.com.pl/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#2D3F25">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="przejdz" href="#tresc">Przejdź do treści</a>
+  <header class="naglowek"></header>
+
+  <main id="tresc">
+    <section class="strona-hero strona-hero--foto">
+      <div class="kontener strona-hero__siatka">
+        <div>
+          <p class="nadtytul">Dotacje na szkolenia</p>
+          <h1>Dofinansowania na szkolenia <em class="blysk">dla firm</em></h1>
+          <p class="lead">Sprawdź aktualne nabory w swoim województwie. Pomożemy ocenić, czy Twoja firma się kwalifikuje, i przeprowadzimy przez cały proces.</p>
+        </div>
+        <div class="strona-hero__media"><img src="img/foto-spotkanie-zespol.jpg" alt="Zespół podczas szkolenia w sali konferencyjnej" width="1600" height="900"></div>
+      </div>
+    </section>
+
+    <!-- Najpopularniejsze nabory sektorowe – treść w js/nabory.js → NABORY_SEKTOROWE.
+         Gdy lista jest pusta, cała sekcja jest ukryta. -->
+    <section class="sekcja" id="sekcja-sektorowe" hidden>
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Najpopularniejsze nabory <em>sektorowe</em></h2></div>
+        <div class="slider" id="nabory-sektorowe">
+          <div class="slider__tor" tabindex="0" aria-label="Nabory sektorowe"></div>
+          <div class="slider__nawigacja"><div class="slider__kropki" role="tablist" aria-label="Nabory sektorowe"></div>
+            <div class="strzalki"><button type="button" data-kier="-1" aria-label="Poprzedni">←</button><button type="button" data-kier="1" aria-label="Następny">→</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA NABORÓW (dane: js/nabory-dane.js, z arkusza) -->
+    <section class="sekcja sekcja--szalwia" id="mapa">
+      <div class="kontener">
+        <div class="naglowek-sekcji">
+          <h2>Mapa <em>naborów</em></h2>
+          <p class="lead">Kliknij województwo, żeby zobaczyć szczegóły naboru.</p>
+        </div>
+        <div data-blok="mapa"></div>
+      </div>
+    </section>
+
+    <!-- KALKULATOR -->
+    <section class="sekcja sekcja--ciemna" id="kalkulator">
+      <div class="kontener">
+        <div class="naglowek-sekcji">
+          <h2>Ile możesz <em class="blysk">dostać?</em></h2>
+          <p class="lead">Wybierz województwo, wpisz liczbę pracowników i budżet – od razu zobaczysz szacunek dofinansowania.</p>
+        </div>
+        <div data-blok="kalkulator"></div>
+      </div>
+    </section>
+
+    <section class="sekcja">
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Nabory <em>regionalne</em></h2>
+          <p class="lead">Otwarte nabory w województwach. Niżej – nabory zapowiedziane i pozostałe programy z pełnym opisem.</p>
+          <p class="stan-danych" data-stan-danych></p></div>
+        <div class="filtr">
+          <label for="wybor-woj">Twoje województwo:</label>
+          <select id="wybor-woj"><option value="">Wszystkie</option></select>
+        </div>
+        <div class="siatka" id="nabory-regionalne"></div>
+      </div>
+    </section>
+
+    <!-- NADCHODZĄCE NABORY (pokazują się same, gdy nabór w arkuszu ma datę startu w przyszłości) -->
+    <section class="sekcja sekcja--krem" id="sekcja-nadchodzace" hidden>
+      <div class="kontener">
+        <div class="naglowek-sekcji">
+          <p class="nadtytul">Wkrótce</p>
+          <h2>Nadchodzące <em>nabory</em></h2>
+          <p class="lead">Te nabory jeszcze nie ruszyły. Zostaw kontakt – przygotujemy wniosek wcześniej i damy znać w dniu startu.</p>
+        </div>
+        <div class="siatka" id="nabory-nadchodzace"></div>
+      </div>
+    </section>
+
+
+    <!-- POZOSTAŁE PROGRAMY REGIONALNE (bez otwartego naboru) – lista rozwijana, filtr jak w „Naborach regionalnych” -->
+    <section class="sekcja" id="sekcja-pozostale">
+      <div class="kontener">
+        <div id="nabory-regionalne-pozostale"></div>
+      </div>
+    </section>
+
+    <section class="sekcja sekcja--szalwia">
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Nabory ogólnopolskie i <em>branżowe</em></h2>
+          <p class="lead">KFS, kompetencje cyfrowe, programy sektorowe, zielone kompetencje i Akademia HR – niezależnie od województwa.</p></div>
+        <div id="nabory-krajowe"></div>
+      </div>
+    </section>
+
+    <!-- HISTORIA NABORÓW (pokazuje się sama, gdy nabór w arkuszu się zakończył) -->
+    <section class="sekcja" id="sekcja-historia" hidden>
+      <div class="kontener">
+        <details class="historia">
+          <summary><span class="nadtytul">Archiwum</span><h2>Historia <em>naborów</em></h2><span class="historia__ikona" aria-hidden="true">+</span></summary>
+          <ol class="historia__lista" id="nabory-historia"></ol>
+        </details>
+      </div>
+    </section>
+
+
+    <!-- OPINIE -->
+    <section class="sekcja sekcja--szalwia">
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Opinie <em>klientów</em></h2></div>
+        <div data-blok="opinie"></div>
+      </div>
+    </section>
+
+    <!-- FORMULARZ -->
+    <section class="sekcja sekcja--ciemna" id="formularz" data-blok="formularz"></section>
+
+  </main>
+
+  <footer class="stopka"></footer>
+
+  <script src="js/ustawienia.js"></script>
+  <script src="js/mapa-ksztalty.js"></script>
+  <script src="js/nabory-dane.js"></script>
+  <script src="js/nabory.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/wspolne.js"></script>
+  <script src="js/efekty.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O nas – Highline</title>
+  <meta name="description" content="Łączymy dofinansowania ze szkoleniami na wysokim poziomie. Poznaj zespół Highline.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400..600&family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://highline.com.pl/o-nas.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:site_name" content="Highline">
+  <meta property="og:title" content="O nas – Highline">
+  <meta property="og:description" content="Łączymy dofinansowania ze szkoleniami na wysokim poziomie. Poznaj zespół Highline.">
+  <meta property="og:url" content="https://highline.com.pl/o-nas.html">
+  <meta property="og:image" content="https://highline.com.pl/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#2D3F25">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="przejdz" href="#tresc">Przejdź do treści</a>
+  <header class="naglowek"></header>
+
+  <main id="tresc">
+    <section class="strona-hero strona-hero--foto">
+      <div class="kontener strona-hero__siatka">
+        <div>
+          <p class="nadtytul">O nas</p>
+          <h1>Łączymy dofinansowania ze szkoleniami na <em class="blysk">wysokim poziomie</em></h1>
+          <p class="lead">Naszą misją jest wspieranie rozwoju polskiego biznesu i społeczeństwa poprzez finansowe wsparcie szkoleń, czyli pozyskiwanie dotacji, oraz zapewnienie szkoleń na wysokim poziomie zgodnie z potrzebami Twojego zespołu.</p>
+        </div>
+        <div class="strona-hero__media"><img src="img/foto-prezentacja-wynikow.jpg" alt="Prowadzący omawia wyniki z uczestnikami spotkania" width="1600" height="900"></div>
+      </div>
+    </section>
+
+    <section class="sekcja sekcja--statystyki">
+      <div class="kontener">
+        <div class="statystyki statystyki--poziome">
+          <div class="statystyka"><strong>17 lat</strong>doświadczenia</div>
+          <div class="statystyka"><strong>98%</strong>skuteczności w 2025 roku</div>
+          <div class="statystyka"><strong>Cała Polska</strong>działamy na terenie całego kraju</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sekcja sekcja--szalwia">
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Wiarygodność, którą możesz <em>sprawdzić</em></h2></div>
+        <div data-blok="certyfikaty"></div>
+      </div>
+    </section>
+
+    <!-- ZESPÓŁ (dane w js/ustawienia.js → zespol) -->
+    <section class="sekcja">
+      <div class="kontener">
+        <div class="naglowek-sekcji naglowek-sekcji--srodek">
+          <h2>Nasz <em>zespół</em></h2>
+          <p class="lead">Osoby, które poprowadzą Twoją firmę przez cały proces dofinansowania.</p>
+        </div>
+        <!-- Osoby, zdjęcia i e-maile zmieniasz w js/ustawienia.js → zespol -->
+        <div data-blok="zespol"></div>
+      </div>
+    </section>
+
+    <!-- PARTNERZY -->
+    <section class="sekcja sekcja--szalwia">
+      <div class="kontener">
+        <div class="naglowek-sekcji naglowek-sekcji--srodek"><h2>Nasi <em>partnerzy</em></h2></div>
+        <div data-blok="partnerzy"></div>
+      </div>
+    </section>
+
+    <!-- OPINIE -->
+    <section class="sekcja">
+      <div class="kontener">
+        <div class="naglowek-sekcji"><h2>Opinie <em>klientów</em></h2></div>
+        <div data-blok="opinie"></div>
+      </div>
+    </section>
+
+    <!-- FORMULARZ -->
+    <section class="sekcja sekcja--ciemna" id="formularz" data-blok="formularz"></section>
+
+  </main>
+
+  <footer class="stopka"></footer>
+
+  <script src="js/ustawienia.js"></script>
+  <script src="js/wspolne.js"></script>
+  <script src="js/efekty.js"></script>
+</body>
+</html>

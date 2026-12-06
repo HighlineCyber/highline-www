@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Avatar">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EADD"/><stop offset="1" stop-color="#C9D4BE"/></linearGradient>
+    <linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B89C"/><stop offset="1" stop-color="#8EA07F"/></linearGradient>
+  </defs>
+  <rect width="640" height="640" fill="url(#t)"/>
+  <circle cx="320" cy="262" r="112" fill="url(#o)"/>
+  <path d="M110 640c14-128 102-204 210-204s196 76 210 204z" fill="url(#o)"/>
+</svg>

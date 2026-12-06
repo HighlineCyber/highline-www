@@ -1,0 +1,356 @@
+/*
+  NABORY I DOTACJE
+  ============================================================
+  NABORY REGIONALNE I OGÓLNOPOLSKIE/BRANŻOWE są w pliku js/nabory-dane.js.
+  Ten plik powstaje automatycznie z arkusza „Nabory_szkoleniowe_regionalne.xlsx”:
+
+      python3 narzedzia/aktualizuj_nabory.py Nabory_szkoleniowe_regionalne.xlsx
+
+  (zakładka „Leady” i kolumny wewnętrzne – MAIL DO KLIENTA, ANKIETA, linki SharePoint –
+  są zawsze pomijane i nigdy nie trafiają na stronę).
+
+  Jak strona czyta arkusz:
+  - TERMIN NABORU z datą w przyszłości → „Nadchodzące nabory” (żółte karty, odliczanie),
+    w dniu startu karta sama przechodzi do „Nabór trwa”; po dacie końca – „Brak naboru”.
+  - „brak naboru”, „wstrzymany” → karta „Brak naboru”; „zakończony” / data końca w przeszłości
+    sprzed tygodni → „Historia naborów”.
+  - Poziomy i limity wg wielkości firmy (mikro/małe/średnie/duże) i limit na pracownika
+    przelicznik wyciąga z tekstu – kalkulator i kreator liczą z nich kwotę dla firmy.
+
+  Ręcznie (tutaj) zmieniasz tylko: KFS poniżej, slider sektorowy i dotacje inwestycyjne.
+*/
+const NABORY_KRAJOWE = [
+  { kategoria: "KFS", nazwa: "Krajowy Fundusz Szkoleniowy (KFS)", poziom: "Od 70% do 90%", kwota: "Do 130 000 PLN", dla: "MŚP i duże przedsiębiorstwa",
+    operator: "Powiatowe urzędy pracy", termin: "nabory ogłaszają urzędy pracy – zwykle na początku roku",
+    info: "Środki na kursy, studia podyplomowe, egzaminy i badania lekarskie związane ze szkoleniem. Priorytety wydatkowania ogłasza co roku minister pracy." },
+  ...(typeof NABORY_KRAJOWE_ARKUSZ !== "undefined" ? NABORY_KRAJOWE_ARKUSZ : []),
+];
+if (typeof NABORY_REGIONALNE === "undefined") window.NABORY_REGIONALNE = [];
+
+/* Najpopularniejsze nabory sektorowe (slider na górze "Dotacji na szkolenia").
+   Pusta lista = sekcja się nie wyświetla. Przykład pozycji:
+   { nazwa: "Nazwa naboru", sektor: "np. ochrona zdrowia", poziom: "Do 80%", kwota: "Do 100 000 PLN", dla: "MŚP", termin: "Do 31.01.2027" }, */
+const NABORY_SEKTOROWE = [
+];
+
+/* Dotacje inwestycyjne (slider na podstronie "Dotacje inwestycyjne").
+   Kolejną pozycję dodaj, kopiując cały blok { ... }, z przecinkiem na końcu.
+   szczegoly: dowolne pary "nazwa pola": "wartość" */
+const DOTACJE_INWESTYCYJNE = [
+  {
+    nazwa: "Pożyczka Rozwojowa",
+    etykieta: "Nabory ciągłe",
+    opis: "Preferencyjna pożyczka dla przedsiębiorców na inwestycje, udzielana regionalnie, więc parametry różnią się w zależności od województwa i instytucji. Na przykład w Małopolsce: wysokość wsparcia do 1,2 mln PLN, oprocentowanie od 1,25 proc., a okres spłaty do 8 lat.",
+    szczegoly: {
+      "Instytucja": "Bank Gospodarstwa Krajowego (BGK) i regionalni pośrednicy",
+      "Przeznaczenie": "Zakup maszyn i urządzeń, rozwój produktów i usług, wdrażanie technologii cyfrowych",
+      "Dla kogo": "MŚP",
+      "Termin naboru": "Nabory ciągłe",
+    },
+  },
+  {
+    // WERSJA ROBOCZA – do sprawdzenia przez Highline przed publikacją
+    nazwa: "Ulga w Polskiej Strefie Inwestycji (PSI)",
+    etykieta: "Ulga podatkowa",
+    opis: "Zwolnienie z podatku dochodowego (CIT lub PIT) od dochodu z nowej inwestycji realizowanej w Polsce. Podstawą jest decyzja o wsparciu, a zwolnienie przysługuje przez 10–15 lat, w zależności od lokalizacji inwestycji.",
+    szczegoly: {
+      "Instytucja": "Zarządzający specjalnymi strefami ekonomicznymi, w imieniu ministra właściwego ds. gospodarki",
+      "Forma wsparcia": "Zwolnienie z CIT lub PIT na 10–15 lat",
+      "Dla kogo": "Firmy z sektora przemysłowego i wybranych sektorów nowoczesnych usług",
+      "Rodzaj inwestycji": "Nowe inwestycje: greenfield i brownfield, w dowolnym miejscu w Polsce",
+    },
+  },
+];
+
+/* ---------- poniżej nic nie trzeba zmieniać ---------- */
+{
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
+  const pole = (nazwa, wartosc) => wartosc ? `<div><dt>${esc(nazwa)}</dt><dd>${esc(wartosc)}</dd></div>` : "";
+  const liczby = (t) => (String(t || "").replace(/(\d)[\s\u00a0](?=\d{3})/g, "$1").match(/\d+/g) || []).map(Number);
+  const procenty = (t) => [...String(t || "").matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map((m) => parseFloat(m[1].replace(",", ".")));
+  const progi = [60000, 100000, 150000, 200000];
+  const KOLORY = ["#DCE5D2", "#B9CBA9", "#8EA67B", "#5E7A4D", "#2D3F25"];
+  /* Sylwetka województwa (lub całej Polski) z kształtów mapy */
+  const sylwetka = (woj, kolor) => {
+    const M = window.HL_MAPA; if (!M) return "";
+    const d = woj ? M.woj[woj]?.d : (M.atlas && M.atlas.polska);
+    if (!d) return "";
+    const n = d.match(/-?\d+(\.\d+)?/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, m = Math.max(w, h) * 0.08;
+    return `<svg class="nabor__sylwetka" viewBox="${x0 - m} ${y0 - m} ${w + 2 * m} ${h + 2 * m}" aria-hidden="true"><path d="${d}" fill="${kolor}"/></svg>`;
+  };
+  const pasekPoziomu = (t) => {
+    const p = procenty(t); if (!p.length) return "";
+    const od = p.length > 1 ? Math.min(...p) : 0, doo = Math.max(...p);
+    return `<div class="nabor__poziom"><div class="nabor__skala" aria-hidden="true"><span style="left:${od}%;width:${Math.max(2, doo - od)}%"></span></div>
+      <p><strong>${esc(t)}</strong> kosztów szkoleń</p></div>`;
+  };
+  const etykietyDla = (t) => {
+    const e = []; if (/mśp|msp/i.test(t || "")) e.push("MŚP"); if (/duż/i.test(t || "")) e.push("Duże firmy");
+    return e.length ? `<div class="nabor__dla">${e.map((x) => `<span>${x}</span>`).join("")}</div>` : `<p class="nabor__dla-tekst">${esc(t)}</p>`;
+  };
+  /* Rozwijane „Szczegóły naboru” – tabela wg wielkości firmy i opis z arkusza */
+  const WIELKOSCI = [["mikro", "Mikro", "do 9 os."], ["male", "Małe", "10–49 os."], ["srednie", "Średnie", "50–249 os."], ["duze", "Duże", "250+ os."]];
+  const AKT = typeof NABORY_AKTUALIZACJA !== "undefined" ? NABORY_AKTUALIZACJA : "";
+  /* teksty z arkusza: pomijamy „brak informacji”, wiersze zaczynające się od „-” zamieniamy na listę */
+  const istotne = (v) => v && !/^\s*(brak( informacji| danych)?|nd\.?|n\/d|-|–)\s*\.?\s*$/i.test(String(v));
+  const linki = (h) => h.replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>`);
+  const tekstHtml = (v) => linki(tekstHtmlBez(v));
+  const tekstHtmlBez = (v) => {
+    const wiersze = String(v).split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    if (wiersze.length < 2) return esc(wiersze[0] || "");
+    const lista = wiersze.filter((w) => /^[-–•*]/.test(w)), wstep = wiersze.filter((w) => !/^[-–•*]/.test(w));
+    /* łamania wierszy z komórek arkusza: sklejamy zdania, nowy akapit tylko po kropce/dwukropku/średniku */
+    if (!lista.length) return wiersze.reduce((a, w) => (a.length && !/[.;:!?)]$/.test(a[a.length - 1]) ? (a[a.length - 1] += " " + w) : a.push(w), a), []).map(esc).join("<br>");
+    return `${wstep.map((w) => `<span class="nabor__wstep">${esc(w)}</span>`).join("")}<ul>${lista.map((w) => `<li>${esc(w.replace(/^[-–•*]\s*/, ""))}</li>`).join("")}</ul>`;
+  };
+  const trescSzczegolow = (n) => {
+    const tabela = (n.poziomy || n.limity) ? `
+      <div class="wielkosci" role="table" aria-label="Dofinansowanie według wielkości firmy">
+        <div class="wielkosci__wiersz wielkosci__naglowek" role="row"><span role="columnheader">Firma</span><span role="columnheader">Poziom</span><span role="columnheader">Limit na firmę</span></div>
+        ${WIELKOSCI.filter(([k]) => (n.poziomy && n.poziomy[k]) || (n.limity && n.limity[k])).map(([k, nazwa, opis]) => {
+          const p = procenty(n.poziomy && n.poziomy[k]); const od = p.length > 1 ? Math.min(...p) : 0, doo = p.length ? Math.max(...p) : 0;
+          return `<div class="wielkosci__wiersz" role="row"><span role="cell"><b>${nazwa}</b><small>${opis}</small></span>
+            <span role="cell" class="wielkosci__poziom"><i aria-hidden="true"><em style="left:${od}%;width:${Math.max(3, doo - od)}%"></em></i>${esc((n.poziomy && n.poziomy[k]) || "–")}</span>
+            <span role="cell"><strong>${n.limity && n.limity[k] ? esc(Number(n.limity[k]).toLocaleString("pl-PL")) + " zł" : "–"}</strong></span></div>`; }).join("")}
+      </div>` : "";
+    const info = [["Program", n.nazwa && n.nazwa.length > 70 ? n.nazwa : ""], ["Termin naboru", n.termin], ["Poziom dofinansowania", n.poziomTekst],
+      ["Limity", n.limitTekst], ["Limit na usługę", n.limitUsluga], ["Tematyka szkoleń", n.tematyka], ["Dla kogo", n.dlaKogo], ["Obszar", n.region],
+      ["Operator", n.operator], ["Punkty premiujące", n.punkty], ["Forma wsparcia", n.forma], ["Dodatkowe informacje", n.info]].filter(([, v]) => istotne(v));
+    if (!tabela && !info.length && !n.link) return "";
+    return `
+          ${tabela}
+          ${info.length ? `<dl class="nabor__info">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${tekstHtml(v)}</dd></div>`).join("")}</dl>` : ""}
+          <p class="nabor__stopka-info">${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">Strona operatora ↗</a>` : ""}${n.aktualizacja || AKT ? `<span>Stan na ${esc(n.aktualizacja || AKT)}</span>` : ""}</p>`;
+  };
+  const szczegolyNaboru = (n) => {
+    const t = trescSzczegolow(n);
+    return t ? `
+      <details class="nabor__wiecej"><summary>Szczegóły naboru <span aria-hidden="true">+</span></summary>
+        <div class="nabor__wiecej-tresc">${t}</div>
+      </details>` : "";
+  };
+  const DZIS = new Date(); DZIS.setHours(0, 0, 0, 0);
+  /* identyfikator naboru do linków z mapy (ten sam co w mapa.js) */
+  const idNaboru = (n) => "nabor-" + (String(n.woj || n.kategoria || "") + "-" + String(n.nazwa || "")).toLowerCase().replace(/ł/g, "l")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+  const zakonczony = (n) => !!n.zakonczony;
+  const dataKonca = (t) => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t || ""); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+  const brakNaboru = (n) => n.aktywny === false || (dataKonca(n.koniec) && dataKonca(n.koniec) < DZIS);
+  const dataStartu = (t) => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t || ""); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+  const nadchodzacy = (n) => !n.zakonczony && !brakNaboru(n) && !!n.start && (!dataStartu(n.start) || dataStartu(n.start) > DZIS);
+  const przyklad = (n) => n.przyklad ? '<span class="nabor__przyklad">Przykład</span>' : "";
+  /* „grudzień 2026 (termin do ogłoszenia)” → krótko „grudzień 2026” + dopisek osobno */
+  const krotkiStart = (t) => String(t || "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+  const uwagaStartu = (t) => (/\(([^)]*)\)/.exec(t || "") || [])[1] || "";
+  const kartaNadchodzaca = (tytul, n, woj) => {
+    const kw = Math.max(0, ...liczby(n.kwota)), d = dataStartu(n.start), naOs = n.kwotaNa === "pracownik";
+    const dni = d ? Math.round((d - DZIS) / 864e5) : null;
+    const odl = dni === null ? `<strong class="nabor__odl-tekst">${esc(krotkiStart(n.start))}</strong><span>planowany start${uwagaStartu(n.start) ? ` · ${esc(uwagaStartu(n.start))}` : ""}</span>`
+      : `<strong>${dni === 1 ? "jutro" : dni}</strong><span>${dni === 1 ? "startuje" : "dni do startu"}</span>`;
+    return `
+      <article class="karta nabor nabor--nadchodzacy" id="${idNaboru(n)}">${przyklad(n)}
+        <header class="nabor__gora"><div><span class="znacznik znacznik--wkrotce">${d ? "Start " + esc(n.start) : "Wkrótce"}</span><h3>${esc(tytul)}</h3>${n.nazwa && n.nazwa !== tytul ? `<p class="nabor__nazwa" title="${esc(n.nazwa)}">${esc(n.nazwa)}</p>` : ""}</div>${sylwetka(woj, "#E2C472")}</header>
+        <div class="nabor__odliczanie">${odl}</div>
+        <p class="nabor__kwota"><small>maksymalnie</small>${kw ? esc(kw.toLocaleString("pl-PL")) + " zł" : esc(n.kwota)}${naOs ? "<small class=\"nabor__na\">na pracownika</small>" : ""}</p>
+        ${pasekPoziomu(n.poziom)}
+        ${etykietyDla(n.dla)}
+        ${szczegolyNaboru(n)}
+        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Powiadom mnie o starcie naboru: ${esc(tytul)}${n.nazwa ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Powiadom mnie o starcie <span aria-hidden="true">→</span></a>
+      </article>`;
+  };
+  const karta = (tytul, n, woj, klasa = "") => {
+    const kw = Math.max(0, ...liczby(n.kwota)), naOs = n.kwotaNa === "pracownik";
+    const kolor = brakNaboru(n) ? "#D9DDD3" : KOLORY[progi.filter((p) => kw > p).length];
+    const sylw = sylwetka(woj, kolor);
+    if (brakNaboru(n)) return `
+      <article class="karta nabor nabor--brak ${klasa}">
+        <header class="nabor__gora"><div><span class="znacznik znacznik--brak">Brak naboru</span><h3>${esc(tytul)}</h3></div>${sylw}</header>
+        ${(() => { const z = woj && NABORY_REGIONALNE.find((x) => x.woj === woj && nadchodzacy(x));
+          return z ? `<a class="nabor__zapowiedz" href="#sekcja-nadchodzace"><strong>Nabór już zapowiedziany</strong>${dataStartu(z.start) ? "start " : ""}${esc(z.start)} – zobacz w „Nadchodzących” ↓</a>`
+                   : `<p class="nabor__brak-tekst">Teraz nie ma otwartego naboru. Zostaw kontakt – damy znać, gdy ruszy.</p>`; })()}
+        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Powiadom mnie o naborze: ${esc(tytul)}" data-woj="${esc(woj || "")}">Daj znać, gdy ruszy nabór <span aria-hidden="true">→</span></a>
+      </article>`;
+    const start = `<span class="znacznik znacznik--trwa">Nabór trwa</span>`;
+    return `
+      <article class="karta nabor ${klasa}"${n.nazwa ? ` id="${idNaboru(n)}"` : ""}>
+        <header class="nabor__gora"><div>${n.sektor ? `<span class="etykieta">${esc(n.sektor)}</span>` : start}<h3>${esc(tytul)}</h3>${n.nazwa && n.nazwa !== tytul ? `<p class="nabor__nazwa" title="${esc(n.nazwa)}">${esc(n.nazwa)}</p>` : ""}${n.koniec ? `<p class="nabor__do">Wnioski do ${esc(n.koniec)}</p>` : ""}</div>${sylw}</header>
+        <p class="nabor__kwota"><small>maksymalnie</small>${kw ? esc(kw.toLocaleString("pl-PL")) + " zł" : esc(n.kwota)}${naOs ? "<small class=\"nabor__na\">na pracownika</small>" : ""}</p>
+        ${pasekPoziomu(n.poziom)}
+        ${etykietyDla(n.dla)}
+        ${n.termin && !szczegolyNaboru(n) ? `<p class="nabor__termin">Termin: ${esc(n.termin)}</p>` : ""}
+        ${szczegolyNaboru(n)}
+        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Weryfikacja naboru: ${esc(tytul)}${n.nazwa && woj ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Sprawdźmy, czy Twoja firma się kwalifikuje <span aria-hidden="true">→</span></a>
+      </article>`;
+  };
+
+  /* Wiersz programu (lista rozwijana): status, nazwa, kwota, poziom → szczegóły */
+  const znacznikStanu = (n) => brakNaboru(n) ? '<span class="znacznik znacznik--brak">Brak naboru</span>'
+    : nadchodzacy(n) ? `<span class="znacznik znacznik--wkrotce">${dataStartu(n.start) ? "Start " : ""}${esc(krotkiStart(n.start))}</span>`
+    : `<span class="znacznik znacznik--trwa">Nabór trwa</span>`;
+  const wierszProgramu = (n, gora) => {
+    const kw = Math.max(0, ...liczby(n.kwota)), naOs = n.kwotaNa === "pracownik";
+    const tresc = trescSzczegolow(n);
+    return `
+      <details class="program${brakNaboru(n) ? " program--brak" : ""}" id="${idNaboru(n)}">
+        <summary>
+          ${znacznikStanu(n)}
+          <span class="program__nazwa">${gora ? `<small>${esc(gora)}</small>` : ""}<strong>${esc(n.nazwa || n.woj)}</strong></span>
+          <span class="program__liczby program__liczby--kwota"><b>${kw ? esc(kw.toLocaleString("pl-PL")) + " zł" : "—"}</b><small>${naOs ? "na pracownika" : kw ? "maks. na firmę" : ""}</small></span>
+          <span class="program__liczby program__liczby--poziom"><b>${esc(n.poziom || "—")}</b><small>dofinansowania</small></span>
+          <span class="program__plus" aria-hidden="true"></span>
+        </summary>
+        <div class="program__tresc">
+          ${tresc || `<p class="drobny">Szczegóły podamy w rozmowie.</p>`}
+          <a class="nabor__cta" href="kontakt.html#formularz" data-temat="${brakNaboru(n) ? "Powiadom mnie o naborze" : "Weryfikacja naboru"}: ${esc(n.nazwa || n.woj)}" data-woj="${esc(n.woj || "")}">${brakNaboru(n) ? "Daj znać, gdy ruszy" : "Sprawdźmy, czy Twoja firma się kwalifikuje"} <span aria-hidden="true">→</span></a>
+        </div>
+      </details>`;
+  };
+  const kolejnosc = (n) => brakNaboru(n) ? 2 : nadchodzacy(n) ? 1 : 0;
+  const sortuj = (a, b) => kolejnosc(a) - kolejnosc(b) || (dataStartu(a.start) || 9e15) - (dataStartu(b.start) || 9e15);
+
+  document.querySelectorAll("[data-stan-danych]").forEach((el) => { if (AKT) el.innerHTML = `<span class="kropka" aria-hidden="true"></span>Stan na ${esc(AKT)} · aktualizujemy co tydzień`; });
+
+  /* Dotacje na szkolenia: województwa */
+  const reg = document.getElementById("nabory-regionalne");
+  const wybor = document.getElementById("wybor-woj");
+  const pozostale = document.getElementById("nabory-regionalne-pozostale");
+  if (reg && wybor) {
+    const wszystkie = NABORY_REGIONALNE.filter((n) => !zakonczony(n));
+    const woje = [...new Set(wszystkie.map((n) => n.woj))].sort((a, b) => a.localeCompare(b, "pl"));
+    const pokaz = () => {
+      const w = wybor.value;
+      const zWoj = wszystkie.filter((n) => !w || n.woj === w);
+      const trwa = zWoj.filter((n) => !brakNaboru(n) && !nadchodzacy(n));
+      reg.innerHTML = trwa.length ? trwa.map((n) => karta(n.woj, n, n.woj)).join("")
+        : karta(w || "Wszystkie województwa", { aktywny: false }, w);
+      if (pozostale) {
+        const reszta = zWoj.filter((n) => n.nazwa && brakNaboru(n)).sort(sortuj);
+        const bezProgramu = woje.filter((x) => (!w || x === w) && !wszystkie.some((n) => n.woj === x && n.nazwa));
+        const sekcja = pozostale.closest("section"); if (sekcja) sekcja.hidden = !reszta.length;
+        pozostale.innerHTML = reszta.length ? `
+          <div class="naglowek-sekcji"><h2>Pozostałe programy <em>w regionach</em> <small class="programy__ile">${reszta.length}</small></h2>
+          <p class="lead">${w ? `Programy w województwie ${esc(w)}, w których` : "Programy, w których"} teraz nie ma naboru. Kliknij, żeby zobaczyć szczegóły – damy znać, gdy ruszą.</p></div>
+          <div class="programy">${reszta.map((n) => wierszProgramu(n, w ? "" : n.woj)).join("")}</div>
+          ${!w && bezProgramu.length ? `<p class="drobny">Obecnie bez programów szkoleniowych: ${bezProgramu.map(esc).join(", ")}.</p>` : ""}` : "";
+      }
+    };
+    wybor.insertAdjacentHTML("beforeend", woje.map((w) => `<option>${esc(w)}</option>`).join(""));
+    wybor.addEventListener("change", pokaz);
+    pokaz();
+  }
+
+  /* Dotacje na szkolenia: ogólnopolskie i branżowe – zakładki wg kategorii */
+  const OPISY_KATEGORII = {
+    "KFS": "Krajowy Fundusz Szkoleniowy – środki z powiatowych urzędów pracy na kształcenie pracowników i pracodawców.",
+    "Kompetencje cyfrowe": "Szkolenia z automatyzacji i cyfryzacji procesów dla MŚP, realizowane w makroregionach (po 3 województwa).",
+    "Sektorowe": "Programy dla konkretnych branż – od IT i turystyki po beauty, OZE i opiekę. Zwykle wysoki poziom dofinansowania.",
+    "Zielone kompetencje": "Szkolenia wspierające zieloną transformację firm.",
+    "Akademia HR": "Wsparcie dla działów HR i kadry zarządzającej – szkolenia i doradztwo.",
+  };
+  const kraj = document.getElementById("nabory-krajowe");
+  if (kraj) {
+    const lista = NABORY_KRAJOWE.filter((n) => !zakonczony(n));
+    const kat = [...new Set(lista.map((n) => n.kategoria || "Inne"))];
+    const otwarte = (n) => !brakNaboru(n);
+    kraj.innerHTML = `
+      <div class="zakladki-kat" role="tablist" aria-label="Kategorie naborów">
+        ${["Wszystkie", ...kat].map((k, i) => { const l = k === "Wszystkie" ? lista : lista.filter((n) => (n.kategoria || "Inne") === k);
+          return `<button type="button" class="kat${i ? "" : " kat--wl"}" role="tab" aria-selected="${!i}" data-kat="${esc(k)}">${esc(k)} <small>${l.filter(otwarte).length}/${l.length}</small></button>`; }).join("")}
+      </div>
+      <p class="programy__opis" id="kat-opis"></p>
+      <div class="programy" id="kat-lista"></div>
+      <p class="drobny">Liczby przy kategoriach: nabory otwarte lub zapowiedziane / wszystkie programy.</p>`;
+    const pokazKat = (k) => {
+      kraj.querySelectorAll("[data-kat]").forEach((b) => { const on = b.dataset.kat === k; b.classList.toggle("kat--wl", on); b.setAttribute("aria-selected", on); });
+      kraj.querySelector("#kat-opis").textContent = OPISY_KATEGORII[k] || "Wszystkie programy ogólnopolskie i branżowe – najpierw otwarte, potem zapowiedziane.";
+      kraj.querySelector("#kat-lista").innerHTML = lista.filter((n) => k === "Wszystkie" || (n.kategoria || "Inne") === k).sort(sortuj)
+        .map((n) => wierszProgramu(n, k === "Wszystkie" ? n.kategoria : "")).join("");
+    };
+    kraj.addEventListener("click", (e) => { const b = e.target.closest("[data-kat]"); if (b) pokazKat(b.dataset.kat); });
+    pokazKat("Wszystkie");
+  }
+
+  /* Dotacje na szkolenia: historia (zakończone nabory, od najnowszych) */
+  const hist = document.getElementById("nabory-historia");
+  if (hist) {
+    const dataZ = (t) => dataStartu(t) || new Date(0);
+    const lista = [...NABORY_REGIONALNE, ...NABORY_KRAJOWE].filter(zakonczony).sort((a, b) => dataZ(b.zakonczony) - dataZ(a.zakonczony));
+    if (lista.length) {
+      hist.innerHTML = lista.map((n) => `
+        <li class="historia__pozycja"><span class="historia__data">${esc(n.zakonczony)}</span>
+          <span class="historia__nazwa"><strong>${esc(n.woj || n.kategoria || n.nazwa)}</strong>${n.nazwa && (n.woj || n.kategoria) ? ` · ${esc(n.nazwa)}` : ""}</span>
+          <span class="historia__kwota">${esc(n.kwota || "")}${n.poziom ? ` · ${esc(n.poziom)}` : ""}</span></li>`).join("");
+      document.getElementById("sekcja-historia").hidden = false;
+    }
+  }
+
+  /* Dotacje na szkolenia: nadchodzące nabory (żółte karty, od najbliższego startu).
+     Regionalne – wszystkie zapowiedziane; ogólnopolskie – te z konkretną datą startu (reszta jest w zakładkach). */
+  const nad = document.getElementById("nabory-nadchodzace");
+  if (nad) {
+    const lista = [
+      ...NABORY_REGIONALNE.filter(nadchodzacy).map((n) => ({ n, tytul: n.woj, woj: n.woj })),
+      ...NABORY_KRAJOWE.filter((n) => nadchodzacy(n) && dataStartu(n.start)).map((n) => ({ n, tytul: n.kategoria || n.nazwa, woj: "" }))
+    ].sort((a, b) => (dataStartu(a.n.start) || 9e15) - (dataStartu(b.n.start) || 9e15));
+    if (lista.length) {
+      const NA_START = innerWidth < 700 ? 4 : 8;
+      nad.innerHTML = lista.map((x) => kartaNadchodzaca(x.tytul, x.n, x.woj)).join("");
+      const karty = [...nad.children];
+      if (karty.length > NA_START) {
+        const zwin = (tak) => { karty.forEach((k, i) => { k.hidden = tak && i >= NA_START;
+          /* odsłonięte karty pokazujemy od razu (animacja przewijania nie widzi elementów, które były ukryte) */
+          if (!k.hidden && i >= NA_START) { k.style.setProperty("--opoz", `${Math.min(i - NA_START, 6) * 60}ms`); k.classList.add("widoczny"); } }); btn.textContent = tak ? `Pokaż wszystkie zapowiedziane (${karty.length})` : "Zwiń listę"; btn.setAttribute("aria-expanded", !tak); };
+        nad.insertAdjacentHTML("afterend", `<p class="wiecej-nadchodzacych"><button type="button" class="przycisk przycisk--obrys" aria-controls="nabory-nadchodzace"></button></p>`);
+        const btn = nad.nextElementSibling.querySelector("button");
+        let zwiniete = true; zwin(true);
+        btn.addEventListener("click", () => { zwiniete = !zwiniete; zwin(zwiniete);
+          if (zwiniete) document.getElementById("sekcja-nadchodzace").scrollIntoView({ behavior: "smooth", block: "start" }); });
+      }
+      document.getElementById("sekcja-nadchodzace").hidden = false;
+    }
+  }
+
+  /* Przejście do naboru: ustawia filtr województwa, otwiera szczegóły i przewija do karty */
+  const pokazNabor = (woj, id) => {
+    if (wybor && woj && [...wybor.options].some((o) => o.value === woj) && wybor.value !== woj) { wybor.value = woj; wybor.dispatchEvent(new Event("change")); }
+    const el = (id && document.getElementById(id)) || document.getElementById("nabory-regionalne");
+    if (!el) return false;
+    if (el.hidden) el.hidden = false;
+    el.classList.add("widoczny");
+    const det = el.matches("details") ? el : el.querySelector("details.nabor__wiecej");
+    if (det && id) det.open = true;
+    el.closest("section[hidden]")?.removeAttribute("hidden");
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    if (id) { el.classList.remove("nabor--wskazany"); void el.offsetWidth; el.classList.add("nabor--wskazany"); }
+    return true;
+  };
+  if (reg) {
+    const q = new URLSearchParams(location.search), h = decodeURIComponent(location.hash.slice(1));
+    if (q.get("woj") || h.startsWith("nabor-")) pokazNabor(q.get("woj"), h.startsWith("nabor-") ? h : "");
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-pokaz-woj]"); if (!a || e.metaKey || e.ctrlKey) return;
+      if (pokazNabor(a.dataset.pokazWoj, a.dataset.pokazNabor || "")) { e.preventDefault(); try { history.replaceState(null, "", a.getAttribute("href").replace(/^[^?#]*/, "")); } catch (_) {} }
+    });
+  }
+
+  /* Dotacje na szkolenia: slider sektorowy */
+  const sekt = document.querySelector("#nabory-sektorowe .slider__tor");
+  if (sekt && NABORY_SEKTOROWE.length) {
+    sekt.innerHTML = NABORY_SEKTOROWE.map((n) => karta(n.nazwa, n, "", "slajd slajd--polowa")).join("");
+    document.getElementById("sekcja-sektorowe").hidden = false;
+  }
+
+  /* Dotacje inwestycyjne: slider */
+  const inw = document.querySelector("#dotacje-inwestycyjne .slider__tor");
+  if (inw) inw.innerHTML = DOTACJE_INWESTYCYJNE.map((d) => `
+    <article class="karta slajd slajd-dotacja">
+      <div>
+        ${d.etykieta ? `<span class="etykieta">${esc(d.etykieta)}</span>` : ""}
+        <h2>${esc(d.nazwa)}</h2>
+        <p class="lead">${esc(d.opis)}</p>
+        <a class="przycisk" href="kontakt.html#formularz" data-temat="Dotacje inwestycyjne: ${esc(d.nazwa)}">Skontaktuj się z nami</a>
+      </div>
+      <dl class="nabor">${Object.entries(d.szczegoly || {}).map(([k, v]) => pole(k, v)).join("")}</dl>
+    </article>`).join("");
+}
