@@ -8,6 +8,61 @@
   const M = window.HL_MAPA;
   const ruch = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zl = (n) => Math.round(n).toLocaleString("pl-PL") + " zł";
+  /* Napisy na mapie (kwota + liczba naborów) muszą mieścić się w granicach województwa.
+     Jeśli wychodzą poza kształt (np. wąskie śląskie), przesuwamy je w miejsce, gdzie się mieszczą,
+     a gdy takiego nie ma – lekko zmniejszamy czcionkę. Działa po każdej zmianie stanu i rozmiaru. */
+  const dopasujEtykiety = (svg) => {
+    const pkt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p; };
+    /* każda linijka napisu: lewy i prawy koniec, środek, góra i dół (glify nie wypełniają rogów prostokąta) */
+    const wSrodku = (path, linie, dx = 0, dy = 0) => linie.every((b) => {
+      const cx = b.x + b.w / 2 + dx, cy = b.y + b.h / 2 + dy;
+      return [[b.x + dx, cy], [b.x + b.w + dx, cy], [cx, cy], [cx, b.y + dy], [cx, b.y + b.h + dy]].every(([x, y]) => path.isPointInFill(pkt(x, y)));
+    });
+    svg.querySelectorAll(".woj").forEach((g) => {
+      const path = g.querySelector("path"), napisy = [...g.querySelectorAll("text")];
+      if (!path || !napisy.length || !path.isPointInFill) return;
+      const klucz = g.getAttribute("class") + "|" + innerWidth;          /* wielkość napisu zależy tylko od klasy i szerokości ekranu */
+      if (g.dataset.etykiety === klucz) return;
+      g.dataset.etykiety = klucz;
+      napisy.forEach((t) => {
+        if (t.dataset.ox === undefined) { t.dataset.ox = t.getAttribute("x"); t.dataset.oy = t.getAttribute("y"); }
+        t.setAttribute("x", t.dataset.ox); t.setAttribute("y", t.dataset.oy); t.style.fontSize = "";
+      });
+      const linie = () => napisy.map((t) => {
+        const b = t.getBBox(), tr = getComputedStyle(t).transform, ty = tr === "none" ? 0 : new DOMMatrix(tr).f;
+        const z = b.height * .35;                                   /* odstęp od krawędzi, ale bez pustej przestrzeni nad literami */
+        return { x: b.x - z, y: b.y + b.height * .12 + ty, w: b.width + 2 * z, h: b.height * .8 };
+      });
+      const p = path.getBBox();
+      for (let proba = 0; proba < 6; proba++) {
+        const L = linie();
+        if (wSrodku(path, L)) return;
+        const x1 = Math.min(...L.map((b) => b.x)), x2 = Math.max(...L.map((b) => b.x + b.w)), y1 = Math.min(...L.map((b) => b.y)), y2 = Math.max(...L.map((b) => b.y + b.h));
+        let naj = null;
+        for (let dy = p.y - y1; dy <= p.y + p.height - y2; dy += 3) {
+          for (let dx = p.x - x1; dx <= p.x + p.width - x2; dx += 3) {
+            const d = dx * dx + dy * dy;
+            if (naj && d >= naj.d) continue;
+            if (wSrodku(path, L, dx, dy)) naj = { dx, dy, d };
+          }
+        }
+        if (naj) {
+          napisy.forEach((t) => { t.setAttribute("x", (+t.getAttribute("x") + naj.dx).toFixed(1)); t.setAttribute("y", (+t.getAttribute("y") + naj.dy).toFixed(1)); });
+          return;
+        }
+        napisy.forEach((t) => { t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * .9).toFixed(1) + "px"; });
+      }
+    });
+  };
+  /* uruchamia dopasowanie teraz, po zmianie klas (zaznaczenie, zachęta) i po zmianie rozmiaru okna */
+  const pilnujEtykiet = (svg) => {
+    let czeka = false;
+    const raz = () => { if (czeka) return; czeka = true; requestAnimationFrame(() => { czeka = false; dopasujEtykiety(svg); }); };
+    raz(); addEventListener("resize", raz);
+    document.fonts?.ready.then(raz);
+    new MutationObserver(raz).observe(svg, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  };
+
   const tys = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + " mln" : Math.round(n / 1000) + " tys.";
 
   /* --- odczyt liczb z tekstów w nabory.js --- */
@@ -152,6 +207,7 @@
       </div>`;
 
     const svg = el.querySelector("svg"), panel = el.querySelector(".mapa__panel");
+    pilnujEtykiet(svg);
     const zaznacz = (woj) => {
       svg.querySelectorAll(".woj").forEach((g) => g.classList.toggle("woj--wybrane", g.dataset.woj === woj));
       svg.classList.toggle("ma-wybor", !!woj);
@@ -213,6 +269,7 @@
         </div>
       </div>`;
     const box = el.querySelector(".mapa-hero"), svg = box.querySelector(".mapa-hero__plotno svg"), dymek = box.querySelector(".dymek"), polska = svg.querySelector(".mapa-hero__polska");
+    pilnujEtykiet(svg);
     let interakcja = false;
     /* Dymek nie może wyjść poza widoczną część hero (hero ucina nadmiar, a u góry jest przyklejony nagłówek).
        Wybieramy stronę (nad / pod województwem) z większą ilością miejsca i w razie potrzeby skracamy przewijaną listę. */

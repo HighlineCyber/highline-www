@@ -39,8 +39,9 @@ window.HIGHLINE = {
 
   /* --- Social media (pusty adres = ikona się nie pokaże) --- */
   social: {
-    Facebook: "",
-    Instagram: "",
+    Facebook: "https://www.facebook.com/Highline.Language.Services",
+    Instagram: "https://www.instagram.com/highline.languages/",
+    YouTube: "https://www.youtube.com/@aleksandrabacanska8055",
     LinkedIn: "",
   },
 
@@ -73,8 +74,11 @@ window.HIGHLINE = {
     { imie: "Patrycja Barwiołek", rola: "Przygotowywanie wniosków i wsparcie dokumentacyjne", zdjecie: "img/zespol-avatar.svg", email: "p.barwiolek@highline.com.pl" },
   ],
 
-  /* --- Formularz kontaktowy ---
-     Adres z Formspree (lub podobnej usługi), np. "https://formspree.io/f/abcdwxyz".
+  /* --- Formularz kontaktowy (oba: dotacje i kursy językowe) ---
+     Wklej tu adres, pod który mają trafiać zgłoszenia:
+     • arkusz Google – adres aplikacji Apps Script, np. "https://script.google.com/macros/s/AKfy…/exec"
+       (instrukcja w README, kod w narzedzia/formularz-google.gs), albo
+     • Formspree lub podobna usługa, np. "https://formspree.io/f/abcdwxyz".
      To NIE jest hasło – można go trzymać w publicznym repo.
      Pusty = formularz otworzy program pocztowy z gotową wiadomością. */
   formularzAdres: "",
@@ -88,6 +92,7 @@ window.HIGHLINE = {
     { nazwa: "Dotacje inwestycyjne", plik: "dotacje-inwestycyjne.html" },
     { nazwa: "FAQ", plik: "faq.html" },
     { nazwa: "Kontakt", plik: "kontakt.html" },
+    { nazwa: "Kursy językowe", plik: "jezyki.html", wyroznij: true },  // osobna działalność (szkoła językowa J6M i tłumaczenia) – wyróżniony przycisk na prawo od „Wypełnij formularz”
   ],
 
   /* --- Partnerzy (logo: plik w folderze img/, pusty = sama nazwa)
@@ -127,6 +132,30 @@ window.HIGHLINE = {
     {
       tekst: "Skorzystaliśmy z dotacji na szkolenia dla pracowników i cały proces został przeprowadzony bardzo sprawnie oraz profesjonalnie. Kontakt z zespołem był szybki i konkretny, a same szkolenia stały na wysokim poziomie merytorycznym. Pracownicy byli bardzo zadowoleni zarówno z organizacji, jak i jakości przekazanej wiedzy. Zdecydowanie polecam współpracę z Highline!",
       osoba: "Tomasz Kruk", firma: "Firma Icar", pokaz: false,   // czekamy na zgodę mailową
+    },
+  ],
+
+  /* --- Opinie kursantów szkoły językowej (strona Języki, przeniesione z j6m.pl) --- */
+  opinieJezyki: [
+    {
+      tekst: "Wiem jaką wartością jest znajomość języków obcych, bo sama na tym buduję mój potencjał. Dlatego chciałam tego samego nauczyć moje dziecko. Jako przedsiębiorca wiem też jaką wartość ma czas i efektywność nauki, dlatego szukałam rozwiązania, które zagwarantuje szybkie efekty w nauce mojego syna. Brakowało jednego elementu – motywacji młodego człowieka. Tą załatwił mój tata – proponując wnukowi, że jeśli w 6 miesięcy nauczy się sprawnie komunikować po angielsku, to w nagrodę będzie mógł wybrać dowolne miejsce w Europie na wyjazd wakacyjny. Motywacja zadziałała, moje przekonanie o sensie tego przedsięwzięcia było. Brakowało sprawdzonej firmy, która dowiezie wynik. Na szczęście znam Fabiana Lesnera, współwłaściciela Highline – szkoły językowej, która w ofercie ma tzw. program Premium, Język obcy w 6 Miesięcy. Powiedziałam Fabianowi „Sprawdzam”! I nie żałuję ani jednej złotówki wydanej na ten program. Syn bez oporów komunikuje się po angielsku, swobodnie prowadzi rozmowy i czuje się z tym komfortowo. A startował z poziomu składania kilku słów i prawie zerowego rozumienia ze słuchu. A co najważniejsze – chce rozwijać te umiejętności i kontynuować naukę z Highline. Złapał tzw. „bakcyla”, a to największa wartość dla mnie 🙂 Polecam Highline – praktyka, konkret i efekty, to trzy słowa opisujące naukę z tą ekipą.",
+      osoba: "Anna Martens", firma: "Prezes w OnData Sp. z o.o.", pokaz: true,
+    },
+    {
+      tekst: "Jestem po półrocznym kursie Highline Language School (tak, to oni zrobili mi angielskie napisy jedenastego odcinka The Last Dance). Mam za sobą kilkadziesiąt godzin rozmów z rodowitym Amerykaninem. Kolega pomógł mi pokonać barierę „wstydu” w komunikowaniu się. Wiadomo – popracowaliśmy nad wymową, akcentem, eliminowaniem błędów językowych etc. Przede wszystkim jednak rozmawialiśmy na przeróżne tematy, począwszy od tego co zjedliśmy na śniadanie oraz jak tam nasze statystyki na Stravie. Tłumaczyłem mu jak dokładnie działa NBA. Nie zabrakło też cięższych tematów. Rozmawialiśmy o polityce, o zamieszkach w USA, o przekazie medialnym w Polsce i o tym, jakie mamy podejście do rasizmu. Nauka języka i zapoznawanie się z amerykańskim mindsetem w jednym. Ze swojej strony ślę podziękowania i ogromne propsy za współpracę z Highline. A jeśli ktokolwiek z Was również ma „blokadę” o której wspomniałem na początku to sprawdźcie jak łatwo można się tego pozbyć.",
+      osoba: "keepthebeat", firma: "Youtuber", pokaz: true,
+    },
+    {
+      tekst: "Jako prezes szpitala, zależało mi na swobodzie rozmowy, zwłaszcza w kontaktach międzynarodowych. Ten kurs był personalizowany i dostosowany do moich potrzeb. Skupiał się na sytuacjach zawodowych, z którymi się spotykam, takich jak spotkania z partnerami biznesowymi, negocjacje czy prezentacje. Dzięki temu mogłam doskonalić swoje umiejętności komunikacyjne w kontekście pracy w szpitalu. Dzięki temu kursowi, teraz czuję się pewna siebie w prowadzeniu rozmów i prezentacji.",
+      osoba: "Pani Mariola", firma: "Prezes i Dyrektor Generalna Szpitala", pokaz: true,
+    },
+    {
+      tekst: "Projekt mentoring premium w 6 miesięcy jest dla mnie bardzo wartościowym doświadczeniem. Jako biznesmen działający w branży budowlanej, byłem bardzo zmotywowany i ambitny, chcąc umieć prowadzić rozmowy na bieżące tematy. Jestem przekonany, że kurs ten pozwoli mi osiągnąć ten cel. Szybkie tempo nauki i intensywne zajęcia sprawiają, że czuję większą pewność siebie i to dobry kierunek, żeby posługiwać się już językiem swobodnie. Ten kurs jest dla mnie nie tylko praktyczny, ale również inspirujący i motywujący. Jestem w połowie mojej drogi i czuję, że to dobry kierunek! :-)",
+      osoba: "Tomasz Włodarski", firma: "Biznesman – branża budowlana", pokaz: true,
+    },
+    {
+      tekst: "Serdecznie polecam usługi świadczone przez Highline Sp. z o.o. w zakresie nauki języków obcych, z których miałam okazję skorzystać. Jeśli stoisz przed wyzwaniem braku pewności siebie, pustki w głowie przy próbie wymówienia choćby jednego zdania w języku angielskim i wszystkich innych blokad pielęgnowanych przez całe lata, to trafiłeś we właściwe miejsce. Każde zajęcia są doskonale przygotowane, dopasowane do uczestnika, a przede wszystkim ciekawe i pobudzające kreatywność. Lektorzy i native speakerzy są zaangażowani w 100% i poświęcają całą swoją uwagę studentom. Również obsługa klienta zasługuje na najwyższą ocenę. Z pełnym przekonaniem rekomenduję Highline Sp. z o.o. jako firmę spełniającą najwyższe standardy jakości w zakresie świadczonych usług.",
+      osoba: "Weronika Biaduń", firma: "Kursantka", pokaz: true,
     },
   ],
 

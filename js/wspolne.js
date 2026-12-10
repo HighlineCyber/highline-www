@@ -48,17 +48,24 @@
     <div class="strzalki"><button type="button" data-kier="-1" aria-label="Poprzedni">←</button><button type="button" data-kier="1" aria-label="Następny">→</button></div></div>`;
 
   const bloki = {
-    naglowek: () => `
+    /* Menu: zwykłe pozycje, potem „Wypełnij formularz” (formularz dotacji), a na samym końcu, po prawej,
+       wyróżniony przycisk działu językowego (pozycje z wyroznij: true). W menu mobilnym wszystko jest na liście. */
+    naglowek: () => {
+      const globus = '<span class="menu__ikona" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg></span>';
+      const wyr = U.menu.filter((m) => m.wyroznij);
+      return `
       <div class="kontener naglowek__wnetrze">
         ${logo()}
         <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
         <nav class="menu" id="menu" aria-label="Główne menu">
-          ${U.menu.map((m, i) => `<a href="${esc(m.plik)}"${m.plik === biezacy ? ' aria-current="page"' : ""}><i class="menu__nr" aria-hidden="true">${String(i + 1).padStart(2, "0")}</i><span class="menu__tekst"><span class="menu__a">${esc(m.nazwa)}</span><span class="menu__b" aria-hidden="true">${esc(m.nazwa)}</span></span></a>`).join("")}
+          ${U.menu.map((m, i) => `<a href="${esc(m.plik)}"${m.plik === biezacy ? ' aria-current="page"' : ""}${m.wyroznij ? ' class="menu__wyr"' : ""}><i class="menu__nr" aria-hidden="true">${String(i + 1).padStart(2, "0")}</i>${m.wyroznij ? globus : ""}<span class="menu__tekst"><span class="menu__a">${esc(m.nazwa)}</span><span class="menu__b" aria-hidden="true">${esc(m.nazwa)}</span></span></a>`).join("")}
           <a class="przycisk" href="kontakt.html#formularz">Wypełnij formularz</a>
         </nav>
-        <a class="przycisk naglowek__cta" href="kontakt.html#formularz"><span>Wypełnij formularz</span><b aria-hidden="true">→</b></a>
+        <a class="przycisk naglowek__cta" href="kontakt.html#formularz"><span class="cta__dlugi">Wypełnij formularz</span><span class="cta__krotki">Formularz</span><b aria-hidden="true">→</b></a>
+        ${wyr.map((m) => `<a class="naglowek__dzial" href="${esc(m.plik)}"${m.plik === biezacy ? ' aria-current="page"' : ""}>${globus}<span>${esc(m.nazwa)}</span><span class="menu__kod" aria-hidden="true"><span>EN</span></span></a>`).join("")}
         <span class="naglowek__postep" aria-hidden="true"></span>
-      </div>`,
+      </div>`;
+    },
 
     stopka: () => {
       const f = U.firma;
@@ -100,9 +107,10 @@
     partnerzy: () => `<div class="partnerzy">${U.partnerzy.map((p) =>
       `<div class="partner${p.ciemneTlo ? " partner--ciemny" : ""}">${p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.nazwa)}">` : esc(p.nazwa)}</div>`).join("")}</div>`,
 
-    opinie: () => `
+    /* data-zestaw="jezyki" = opinie kursantów szkoły językowej (U.opinieJezyki) */
+    opinie: (el) => `
       <div class="slider">
-        <div class="slider__tor" tabindex="0" aria-label="Opinie klientów">${U.opinie.filter((o) => o.pokaz !== false).map((o) => `
+        <div class="slider__tor" tabindex="0" aria-label="Opinie klientów">${((el?.dataset.zestaw === "jezyki" ? U.opinieJezyki : U.opinie) || []).filter((o) => o.pokaz !== false).map((o) => `
           <figure class="karta opinia"><blockquote>${esc(o.tekst)}</blockquote>
           <button type="button" class="opinia__wiecej" hidden aria-expanded="false">Czytaj całą opinię</button>
           <footer><strong>${esc(o.osoba)}</strong><span class="drobny">${esc(o.firma)}</span></footer></figure>`).join("")}
@@ -159,7 +167,7 @@
         </div>
       </details>`).join("")}</div>`,
 
-    formularz: () => {
+    formularz: (el) => {
       const woj = ["dolnośląskie","kujawsko-pomorskie","lubelskie","lubuskie","łódzkie","małopolskie","mazowieckie","opolskie","podkarpackie","podlaskie","pomorskie","śląskie","świętokrzyskie","warmińsko-mazurskie","wielkopolskie","zachodniopomorskie"];
       const ikona = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       const I = {
@@ -167,8 +175,11 @@
         firma: '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/>',
         mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
         tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-        pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+        pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+        jezyk: '<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3.5V15H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5L16 18h-3"/>'
       };
+      /* data-wariant="jezyki" (strona Języki): kursy językowe i tłumaczenia – dla osób i firm */
+      const J = el?.dataset.wariant === "jezyki";
       const plywajace = (id, name, etykieta, ik, typ = "text", auto = "", wym = false) => `
           <div class="pole pole--p"><span class="pole__ikona">${ikona(I[ik])}</span>
             <input id="${id}" name="${name}" type="${typ}" placeholder=" "${auto ? ` autocomplete="${auto}"` : ""}${wym ? " required" : ""}>
@@ -176,14 +187,21 @@
       return `
       <div class="kontener formularz-siatka">
         <div class="formularz-info">
-          <p class="nadtytul">Bezpłatna analiza</p>
+          ${J ? `<p class="nadtytul">Kursy i tłumaczenia</p>
+          <h2>Zgłoś się i zacznij od <em class="blysk">lekcji demo</em></h2>
+          <p class="lead">Zostaw nam kontakt, a wkrótce odezwiemy się do Ciebie i przekażemy wszystkie niezbędne informacje.</p>
+          <ol class="co-dalej">
+            <li><b>1</b><div><strong>Wypełniasz formularz</strong><span>Zajmie Ci to około minuty.</span></div></li>
+            <li><b>2</b><div><strong>Analiza potrzeb i test poziomujący</strong><span>Sprawdzimy, od czego zacząć i jaki masz cel.</span></div></li>
+            <li><b>3</b><div><strong>Lekcja demo i plan zajęć</strong><span>Dobierzemy tryb nauki: Plus, Premium albo kurs wideo.</span></div></li>
+          </ol>` : `<p class="nadtytul">Bezpłatna analiza</p>
           <h2>Wypełnij formularz i <em class="blysk">porozmawiajmy</em></h2>
           <p class="lead">Zostaw nam kontakt, a wkrótce odezwiemy się do Ciebie i przekażemy szczegóły dotyczące możliwych dofinansowań.</p>
           <ol class="co-dalej">
             <li><b>1</b><div><strong>Wypełniasz formularz</strong><span>Zajmie Ci to około minuty.</span></div></li>
             <li><b>2</b><div><strong>Odzywamy się do Ciebie</strong><span>Dopytamy o firmę i plany szkoleniowe.</span></div></li>
             <li><b>3</b><div><strong>Dostajesz konkretną propozycję</strong><span>Nabory, kwoty i kolejne kroki – bez zobowiązań.</span></div></li>
-          </ol>
+          </ol>`}
           <div class="osoby-kontakt">${U.kontaktOsoby.map((o) => `
             <div class="osoba-kontakt"><div class="osoba__foto">${o.zdjecie ? `<img src="${esc(o.zdjecie)}" alt="${esc(o.imie)}">` : esc(inicjaly(o.imie))}</div>
             <div><strong>${esc(o.imie)}</strong><span>${esc(o.rola)}</span></div></div>`).join("")}
@@ -193,19 +211,30 @@
             ${U.firma.telefon ? `<p>Telefon: <a href="tel:${esc(U.firma.telefon.replace(/\s/g, ""))}">${esc(U.firma.telefon)}</a></p>` : ""}
           </div>
         </div>
-        <form class="formularz" id="formularz-kontakt" novalidate>
-          <div class="formularz__postep pelna" aria-hidden="true"><span class="formularz__postep-tekst">Wypełniono <b>0</b> z 5 wymaganych</span><i><span></span></i></div>
+        <form class="formularz" id="formularz-kontakt" novalidate${J ? ' data-wariant="jezyki"' : ""}>
+          <div class="formularz__postep pelna" aria-hidden="true"><span class="formularz__postep-tekst">Wypełniono <b>0</b> z ${J ? 4 : 5} wymaganych</span><i><span></span></i></div>
           <fieldset class="pelna wybor-chipy">
             <legend>Czego szukasz?</legend>
-            <div class="chipy">${["Dotacje na szkolenia", "Szkolenia", "Dotacje inwestycyjne", "Jeszcze nie wiem"].map((t) => `
+            <div class="chipy">${(J ? ["Kurs Plus", "Kurs Premium (J6M)", "Kurs wideo", "Tłumaczenia", "Jeszcze nie wiem"] : ["Dotacje na szkolenia", "Szkolenia", "Dotacje inwestycyjne", "Jeszcze nie wiem"]).map((t) => `
               <label class="chip"><input type="checkbox" name="temat" value="${t}"><span>${t}</span></label>`).join("")}
             </div>
           </fieldset>
           ${plywajace("f-imie", "imie", "Imię i nazwisko", "osoba", "text", "name", true)}
-          ${plywajace("f-firma", "firma", "Nazwa firmy", "firma", "text", "organization", true)}
+          ${plywajace("f-firma", "firma", J ? "Firma (opcjonalnie)" : "Nazwa firmy", "firma", "text", "organization", !J)}
           ${plywajace("f-email", "email", "E-mail", "mail", "email", "email", true)}
           ${plywajace("f-tel", "telefon", "Telefon", "tel", "tel", "tel")}
-          <fieldset class="pelna wybor-chipy">
+          ${J ? `<fieldset class="pelna wybor-chipy">
+            <legend>Dla kogo? *</legend>
+            <div class="chipy">${["Dla mnie", "Dla firmy / zespołu"].map((t) => `
+              <label class="chip"><input type="radio" name="dla" value="${t}" required><span>${t}</span></label>`).join("")}
+            </div>
+          </fieldset>
+          <div class="pole pole--p pole--select"><span class="pole__ikona">${ikona(I.jezyk)}</span>
+            <select id="f-jezyk" name="jezyk"><option value="">Wybierz</option>${["Angielski", "Niemiecki", "Hiszpański", "Francuski", "Włoski", "Inny"].map((w) => `<option>${w}</option>`).join("")}</select>
+            <label for="f-jezyk">Język</label></div>
+          <div class="pole pole--p pole--select"><span class="pole__ikona">${ikona(I.tel)}</span>
+            <select id="f-godzina" name="godzina"><option value="">Dowolnie</option>${["8:00–10:00", "10:00–12:00", "12:00–14:00", "14:00–16:00", "16:00–18:00"].map((w) => `<option>${w}</option>`).join("")}</select>
+            <label for="f-godzina">Kiedy zadzwonić?</label></div>` : `<fieldset class="pelna wybor-chipy">
             <legend>Pracownicy na umowie o pracę *</legend>
             <div class="chipy">${["10–49", "50–249", "250 i więcej", "Mniej niż 10"].map((t) => `
               <label class="chip"><input type="radio" name="pracownicy" value="${t}" required><span>${t}</span></label>`).join("")}
@@ -214,10 +243,10 @@
           </fieldset>
           <div class="pole pole--p pole--select pelna"><span class="pole__ikona">${ikona(I.pin)}</span>
             <select id="f-woj" name="wojewodztwo"><option value="">Wybierz</option>${woj.map((w) => `<option>${w}</option>`).join("")}</select>
-            <label for="f-woj">Województwo</label></div>
+            <label for="f-woj">Województwo</label></div>`}
           <div class="pole pole--p pole--tekst pelna">
             <textarea id="f-wiad" name="wiadomosc" rows="4" placeholder=" "></textarea>
-            <label for="f-wiad">Czego dotyczy zapytanie? (opcjonalnie)</label></div>
+            <label for="f-wiad">${J ? "Twój cel lub poziom języka (opcjonalnie)" : "Czego dotyczy zapytanie? (opcjonalnie)"}</label></div>
           <label class="zgoda pelna"><input type="checkbox" name="zgoda" required><i aria-hidden="true"></i><span>Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie, zgodnie z <a href="${esc(U.firma.politykaPrywatnosci)}">polityką prywatności</a>. *</span></label>
           <input type="text" name="_gotcha" class="ukryte" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="pelna"><button class="przycisk formularz__wyslij" type="submit"><span>Wyślij zapytanie</span><span class="formularz__strzalka" aria-hidden="true">→</span></button></div>
@@ -238,7 +267,7 @@
   if (stopka) stopka.innerHTML = bloki.stopka();
   document.querySelectorAll("[data-blok]").forEach((el) => {
     const b = bloki[el.dataset.blok];
-    if (b) el.innerHTML = b();
+    if (b) el.innerHTML = b(el);
   });
 
   /* ---------- Menu mobilne ---------- */
@@ -264,14 +293,34 @@
     przewin();
   }
 
+  /* Przycisk działu językowego w nagłówku: zmieniający się kod języka.
+     Na stronie Kursy językowe kod podąża za miastem w scenie (zdarzenie hl:jezyk), na innych zmienia się sam. */
+  {
+    const kod = naglowek?.querySelector(".naglowek__dzial .menu__kod span");
+    if (kod) {
+      const pokaz = (t) => { kod.classList.add("zmiana"); setTimeout(() => { kod.textContent = t; kod.classList.remove("zmiana"); }, 260); };
+      let sterowany = false;
+      document.addEventListener("hl:jezyk", (e) => { sterowany = true; pokaz(String(e.detail).toUpperCase()); });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const KODY = ["EN", "DE", "FR", "ES", "IT"]; let k = 0;
+        setInterval(() => { if (document.hidden || sterowany) return; k = (k + 1) % KODY.length; pokaz(KODY[k]); }, 2200);
+      }
+    }
+  }
+
   /* Menu w jednej linii albo hamburger – zależnie od tego, czy się mieści */
   const dopasujMenu = () => {
     if (!naglowek) return;
-    naglowek.classList.remove("kompakt", "otwarte");
+    naglowek.classList.remove("kompakt", "otwarte", "ciasny", "ciasny2");
     ham?.setAttribute("aria-expanded", "false");
     document.documentElement.style.overflow = "";
     const w = naglowek.querySelector(".naglowek__wnetrze");
-    if (w.scrollWidth > w.clientWidth + 1 || innerWidth < 760) naglowek.classList.add("kompakt");
+    const nieMiesci = () => w.scrollWidth > w.clientWidth + 1;
+    /* najpierw ściskamy menu (mniejsze odstępy, krótszy przycisk, bez „Home”), dopiero potem hamburger */
+    if (innerWidth < 760) { naglowek.classList.add("kompakt"); return; }
+    if (nieMiesci()) naglowek.classList.add("ciasny");
+    if (nieMiesci()) naglowek.classList.add("ciasny2");
+    if (nieMiesci()) naglowek.classList.remove("ciasny", "ciasny2"), naglowek.classList.add("kompakt");
   };
   dopasujMenu();
   addEventListener("resize", dopasujMenu);
@@ -363,7 +412,7 @@
       const t = sessionStorage.getItem("hl-temat"), w = sessionStorage.getItem("hl-woj");
       const p = sessionStorage.getItem("hl-prac"), sz = sessionStorage.getItem("hl-szukam");
       if (t) form.wiadomosc.value = t + "\n";
-      if (w) form.wojewodztwo.value = w;
+      if (w && form.wojewodztwo) form.wojewodztwo.value = w;
       /* zaznacz od razu liczbę pracowników i „Czego szukasz?” na podstawie kreatora / kalkulatora / karty */
       if (p) form.querySelectorAll('[name="pracownicy"]').forEach((r) => { r.checked = r.value === p; });
       if (sz) sz.split("|").forEach((v) => { const c = form.querySelector(`[name="temat"][value="${v}"]`); if (c) c.checked = true; });
@@ -378,14 +427,17 @@
     const kom = form.querySelector(".komunikat");
     wypelnij(form);
     /* Pasek postępu: ile wymaganych pól jest już poprawnie wypełnionych */
+    const JZ = form.dataset.wariant === "jezyki";
+    const WYM = JZ ? ["imie", "email"] : ["imie", "firma", "email"], RADIO = JZ ? "dla" : "pracownicy", RAZEM = WYM.length + 2;
     const postep = () => {
-      const ok = ["imie", "firma", "email"].filter((n) => form[n].value.trim() && form[n].checkValidity()).length
-        + (form.querySelector('[name="pracownicy"]:checked') ? 1 : 0) + (form.zgoda.checked ? 1 : 0);
+      const ok = WYM.filter((n) => form[n].value.trim() && form[n].checkValidity()).length
+        + (form.querySelector(`[name="${RADIO}"]:checked`) ? 1 : 0) + (form.zgoda.checked ? 1 : 0);
       form.querySelector(".formularz__postep b").textContent = ok;
-      form.style.setProperty("--postep", ok / 5 * 100 + "%");
-      form.classList.toggle("gotowy", ok === 5);
-      if (ok === 5 && kom.textContent.startsWith("Uzupełnij")) kom.textContent = "";
-      form.querySelector(".chipy__uwaga").hidden = form.querySelector('[name="pracownicy"]:checked')?.value !== "Mniej niż 10";
+      form.style.setProperty("--postep", ok / RAZEM * 100 + "%");
+      form.classList.toggle("gotowy", ok === RAZEM);
+      if (ok === RAZEM && kom.textContent.startsWith("Uzupełnij")) kom.textContent = "";
+      const uw = form.querySelector(".chipy__uwaga");
+      if (uw) uw.hidden = form.querySelector('[name="pracownicy"]:checked')?.value !== "Mniej niż 10";
     };
     form.addEventListener("input", postep); form.addEventListener("change", postep);
     form.addEventListener("focusout", (e) => { if (e.target.matches("input, select, textarea")) e.target.closest(".pole")?.classList.add("dotkniete"); });
@@ -404,12 +456,20 @@
       d.temat = new FormData(form).getAll("temat").join(", ");
       delete d._gotcha;
       const btn = form.querySelector("button[type=submit]");
+      /* skąd przyszło zgłoszenie – w arkuszu trafia do osobnej zakładki (Dotacje / Kursy językowe) */
+      d.formularz = JZ ? "Kursy językowe" : "Dotacje";
+      d.strona = location.pathname.split("/").pop() || "index.html";
 
       if (U.formularzAdres) {
         btn.disabled = true; kom.textContent = "Wysyłanie…";
         try {
-          const r = await fetch(U.formularzAdres, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(d) });
-          if (!r.ok) throw new Error(r.status);
+          if (/script\.google\.com/.test(U.formularzAdres)) {
+            /* Google Apps Script (arkusz Google): zwykłe żądanie bez nagłówka JSON – inaczej przeglądarka je zablokuje */
+            await fetch(U.formularzAdres, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
+          } else {
+            const r = await fetch(U.formularzAdres, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(d) });
+            if (!r.ok) throw new Error(r.status);
+          }
           form.reset(); postep(); kom.textContent = "";
           form.classList.add("wyslany"); form.querySelector(".formularz__sukces").hidden = false;
           window.clarity?.("event", "formularz_wyslany");
@@ -419,11 +479,29 @@
         return;
       }
       /* Bez usługi formularzy: otwieramy program pocztowy z gotową wiadomością */
-      const tresc = `Imię i nazwisko: ${d.imie}\nFirma: ${d.firma}\nE-mail: ${d.email}\nTelefon: ${d.telefon || "-"}\nPracownicy na UoP: ${d.pracownicy}\nWojewództwo: ${d.wojewodztwo || "-"}\nCzego szuka: ${d.temat || "-"}\n\n${d.wiadomosc || ""}`;
-      location.href = `mailto:${U.firma.email}?subject=${encodeURIComponent("Zapytanie o dofinansowanie – " + d.firma)}&body=${encodeURIComponent(tresc)}`;
+      const tresc = JZ
+        ? `Imię i nazwisko: ${d.imie}\nFirma: ${d.firma || "-"}\nE-mail: ${d.email}\nTelefon: ${d.telefon || "-"}\nDla kogo: ${d.dla}\nJęzyk: ${d.jezyk || "-"}\nPreferowana godzina kontaktu: ${d.godzina || "dowolnie"}\nCzego szuka: ${d.temat || "-"}\n\n${d.wiadomosc || ""}`
+        : `Imię i nazwisko: ${d.imie}\nFirma: ${d.firma}\nE-mail: ${d.email}\nTelefon: ${d.telefon || "-"}\nPracownicy na UoP: ${d.pracownicy}\nWojewództwo: ${d.wojewodztwo || "-"}\nCzego szuka: ${d.temat || "-"}\n\n${d.wiadomosc || ""}`;
+      const temat = JZ ? "Kurs językowy / tłumaczenie – " + d.imie : "Zapytanie o dofinansowanie – " + d.firma;
+      location.href = `mailto:${U.firma.email}?subject=${encodeURIComponent(temat)}&body=${encodeURIComponent(tresc)}`;
       kom.textContent = `Otwieramy Twój program pocztowy z gotową wiadomością. Jeśli się nie otworzył, napisz na ${U.firma.email}.`;
     });
   }
+
+  /* ---------- Film YouTube: lekka okładka, film wczytuje się dopiero po kliknięciu ---------- */
+  document.addEventListener("click", (e) => {
+    const w = e.target.closest("[data-youtube]"); if (!w) return;
+    /* w podglądzie (strona w ramce lub otwarta z dysku) YouTube blokuje osadzanie –
+       wtedy link po prostu otwiera film na YouTube w nowej karcie */
+    let wRamce = true; try { wRamce = window.top !== window.self; } catch (_) {}
+    if (wRamce || !/^https?:$/.test(location.protocol)) return;
+    e.preventDefault();
+    const r = document.createElement("div");
+    r.className = w.className + " wideo--gra";
+    /* YouTube wymaga nagłówka Referer – bez niego pokazuje „Błąd 153”, stąd jawne referrerpolicy */
+    r.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(w.dataset.youtube)}?autoplay=1&rel=0&playsinline=1" title="${esc(w.dataset.tytul || "Film")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    w.replaceWith(r);
+  });
 
   /* ---------- Animacje przy przewijaniu ---------- */
   const animuj = (root = document) => {

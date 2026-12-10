@@ -126,3 +126,31 @@ Nie używamy zdjęć z banku Wix – ich licencja obejmuje tylko strony stawiane
   „Ustawienia cookies” w stopce otwiera baner ponownie.
 - Linki w kolumnie „DOKUMENTY” w stopce zmieniasz w `js/ustawienia.js → dokumenty`.
 - `polityka-prywatnosci.html` to PROJEKT – do sprawdzenia przed publikacją. Stary adres `/polityka-prywatnosci/` przekierowuje na nową stronę.
+
+## Domena j6m.pl → strona Kursy językowe (jezyki.html)
+
+Strona ma krótki adres `/j6m/` (plik `j6m/index.html`), który od razu przenosi do części „Program J6M” na stronie `jezyki.html`.
+Domenę j6m.pl przekierowujemy tam **dopiero po przepięciu highline.com.pl na nową stronę**:
+
+- w panelu kru.pl (tam są DNS-y j6m.pl) ustaw **przekierowanie WWW 301** dla `j6m.pl` i `www.j6m.pl` na `https://www.highline.com.pl/j6m/`,
+- **nie ruszaj rekordu MX ani TXT/SPF** – j6m.pl ma własną pocztę (`mail.j6m.pl`),
+- obecna strona j6m.pl (Landingi) przestanie wtedy działać – formularz z Landingi też, zgłoszenia trafiają już przez formularz na stronie Kursy językowe.
+
+## Menu i dział językowy
+
+- Pozycje menu są w `js/ustawienia.js` (`menu`). Pozycja z `wyroznij: true` („Kursy językowe”) nie stoi w rzędzie z resztą, tylko jako osobny zielony przycisk na samym końcu, po „Wypełnij formularz” – bo to osobna działalność, a „Wypełnij formularz” dotyczy dotacji.
+- Na stronie Kursy językowe po przewinięciu nagłówka po prawej pojawiają się paski z częściami strony (na telefonie przycisk na dole ekranu). Listę części zmieniasz w `js/jezyki-sekcje.js` (tablica `CZESCI`).
+- Scenę z autkiem (miasta, zdania, tłumaczenia) zmieniasz w `js/jezyki-scena.js` (tablica `MIASTA`).
+
+## Formularze – jak podpiąć (np. do arkusza Google)
+
+Oba formularze (dotacje i kursy językowe) wysyłają zgłoszenia pod jeden adres ustawiony w `js/ustawienia.js` → `formularzAdres`. Dopóki jest pusty, formularz otwiera program pocztowy z gotową wiadomością.
+
+Arkusz Google + powiadomienie mailem (bez kosztów, ok. 5 minut):
+1. Na firmowym koncie Google utwórz nowy Arkusz, np. „Zgłoszenia ze strony”.
+2. W arkuszu: **Rozszerzenia → Apps Script**. Usuń przykładowy kod i wklej całą zawartość `narzedzia/formularz-google.gs`. Zapisz.
+3. **Wdróż → Nowe wdrożenie → Aplikacja internetowa**. „Wykonaj jako”: Ja, „Kto ma dostęp”: Każdy. Wdróż i zaakceptuj uprawnienia (arkusz + wysyłanie maili).
+4. Skopiuj adres aplikacji (kończy się na `/exec`) i wklej go do `formularzAdres` w `js/ustawienia.js`. Wgraj ten plik na GitHuba.
+5. Wyślij próbne zgłoszenie z obu formularzy – w arkuszu pojawią się zakładki „Dotacje” i „Kursy językowe”, a na office@highline.com.pl przyjdzie mail.
+
+Adres powiadomień zmienisz na górze skryptu (`POWIADOMIENIA`). Po każdej zmianie skryptu: **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja**.

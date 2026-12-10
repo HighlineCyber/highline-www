@@ -132,6 +132,7 @@ const DOTACJE_INWESTYCYJNE = [
   };
   const DZIS = new Date(); DZIS.setHours(0, 0, 0, 0);
   /* identyfikator naboru do linków z mapy (ten sam co w mapa.js) */
+  /* id do linków; programy krajowe są też na liście kategorii, więc ich zapowiedź dostaje końcówkę „-zapowiedz” (id muszą być unikalne) */
   const idNaboru = (n) => "nabor-" + (String(n.woj || n.kategoria || "") + "-" + String(n.nazwa || "")).toLowerCase().replace(/ł/g, "l")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
   const zakonczony = (n) => !!n.zakonczony;
@@ -149,7 +150,7 @@ const DOTACJE_INWESTYCYJNE = [
     const odl = dni === null ? `<strong class="nabor__odl-tekst">${esc(krotkiStart(n.start))}</strong><span>planowany start${uwagaStartu(n.start) ? ` · ${esc(uwagaStartu(n.start))}` : ""}</span>`
       : `<strong>${dni === 1 ? "jutro" : dni}</strong><span>${dni === 1 ? "startuje" : "dni do startu"}</span>`;
     return `
-      <article class="karta nabor nabor--nadchodzacy" id="${idNaboru(n)}">${przyklad(n)}
+      <article class="karta nabor nabor--nadchodzacy" id="${idNaboru(n)}${n.woj ? "" : "-zapowiedz"}">${przyklad(n)}
         <header class="nabor__gora"><div><span class="znacznik znacznik--wkrotce">${d ? "Start " + esc(n.start) : "Wkrótce"}</span><h3>${esc(tytul)}</h3>${n.nazwa && n.nazwa !== tytul ? `<p class="nabor__nazwa" title="${esc(n.nazwa)}">${esc(n.nazwa)}</p>` : ""}</div>${sylwetka(woj, "#E2C472")}</header>
         <div class="nabor__odliczanie">${odl}</div>
         <p class="nabor__kwota"><small>maksymalnie</small>${kw ? esc(kw.toLocaleString("pl-PL")) + " zł" : esc(n.kwota)}${naOs ? "<small class=\"nabor__na\">na pracownika</small>" : ""}</p>
