@@ -131,7 +131,7 @@ window.HIGHLINE = {
     },
     {
       tekst: "Skorzystaliśmy z dotacji na szkolenia dla pracowników i cały proces został przeprowadzony bardzo sprawnie oraz profesjonalnie. Kontakt z zespołem był szybki i konkretny, a same szkolenia stały na wysokim poziomie merytorycznym. Pracownicy byli bardzo zadowoleni zarówno z organizacji, jak i jakości przekazanej wiedzy. Zdecydowanie polecam współpracę z Highline!",
-      osoba: "Tomasz Kruk", firma: "Firma Icar", pokaz: false,   // czekamy na zgodę mailową
+      osoba: "Tomasz Kruk", firma: "Firma ICAR", pokaz: true,
     },
   ],
 

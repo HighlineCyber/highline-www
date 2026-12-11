@@ -12,8 +12,7 @@
   Jak strona czyta arkusz:
   - TERMIN NABORU z datą w przyszłości → „Nadchodzące nabory” (żółte karty, odliczanie),
     w dniu startu karta sama przechodzi do „Nabór trwa”; po dacie końca – „Brak naboru”.
-  - „brak naboru”, „wstrzymany” → karta „Brak naboru”; „zakończony” / data końca w przeszłości
-    sprzed tygodni → „Historia naborów”.
+  - „brak naboru”, „wstrzymany” → karta „Brak naboru”; „zakończony” – nabór znika ze strony.
   - Poziomy i limity wg wielkości firmy (mikro/małe/średnie/duże) i limit na pracownika
     przelicznik wyciąga z tekstu – kalkulator i kreator liczą z nich kwotę dla firmy.
 
@@ -212,33 +211,47 @@ const DOTACJE_INWESTYCYJNE = [
 
   document.querySelectorAll("[data-stan-danych]").forEach((el) => { if (AKT) el.innerHTML = `<span class="kropka" aria-hidden="true"></span>Stan na ${esc(AKT)} · aktualizujemy co tydzień`; });
 
+  /* ---------- WYSZUKIWARKA NABORÓW (lupka nad listą, przyklejona pod menu) ----------
+     Wpisane województwo (także początek nazwy, z polskimi znakami lub bez) zawęża wszystkie listy
+     do tego regionu i programów ogólnopolskich, które w nim obowiązują. Inny tekst (np. „KFS”, „IT”,
+     „turystyka”, nazwa operatora) przeszukuje nazwy, operatorów, kategorie i regiony. */
+  const bezPl = (t) => String(t || "").toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const WOJEWODZTWA = ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie",
+    "podkarpackie", "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"];
+  const filtr = { woj: "", tekst: "" };
+  const pasuje = (n) => !filtr.tekst || bezPl([n.nazwa, n.operator, n.kategoria, n.region, n.dla, n.dlaKogo, n.woj, n.info].join(" ")).includes(bezPl(filtr.tekst));
+  /* program ogólnopolski w danym województwie: wszystkie, poza kompetencjami cyfrowymi w innym makroregionie */
+  const dlaWoj = (n) => !filtr.woj || n.kategoria !== "Kompetencje cyfrowe" || bezPl(n.region).includes(bezPl(filtr.woj));
+  const rysowanie = [];                                     /* listy przerysowywane po zmianie filtra */
+
   /* Dotacje na szkolenia: województwa */
   const reg = document.getElementById("nabory-regionalne");
-  const wybor = document.getElementById("wybor-woj");
   const pozostale = document.getElementById("nabory-regionalne-pozostale");
-  if (reg && wybor) {
-    const wszystkie = NABORY_REGIONALNE.filter((n) => !zakonczony(n));
-    const woje = [...new Set(wszystkie.map((n) => n.woj))].sort((a, b) => a.localeCompare(b, "pl"));
-    const pokaz = () => {
-      const w = wybor.value;
-      const zWoj = wszystkie.filter((n) => !w || n.woj === w);
+  const wszystkieReg = NABORY_REGIONALNE.filter((n) => !zakonczony(n));
+  const woje = [...new Set([...WOJEWODZTWA, ...wszystkieReg.map((n) => n.woj).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "pl"));
+  const licznik = {};
+  if (reg) {
+    rysowanie.push(() => {
+      const w = filtr.woj;
+      const zWoj = wszystkieReg.filter((n) => (!w || n.woj === w) && pasuje(n));
       const trwa = zWoj.filter((n) => !brakNaboru(n) && !nadchodzacy(n));
+      licznik.trwa = trwa.length;
+      /* przy wyszukiwaniu tekstu bez otwartych naborów regionalnych chowamy całą sekcję (zostają wyniki niżej) */
+      reg.closest("section").hidden = !trwa.length && !!filtr.tekst;
       reg.innerHTML = trwa.length ? trwa.map((n) => karta(n.woj, n, n.woj)).join("")
         : karta(w || "Wszystkie województwa", { aktywny: false }, w);
       if (pozostale) {
         const reszta = zWoj.filter((n) => n.nazwa && brakNaboru(n)).sort(sortuj);
-        const bezProgramu = woje.filter((x) => (!w || x === w) && !wszystkie.some((n) => n.woj === x && n.nazwa));
+        licznik.pozostale = reszta.length;
+        const bezProgramu = woje.filter((x) => (!w || x === w) && !wszystkieReg.some((n) => n.woj === x && n.nazwa));
         const sekcja = pozostale.closest("section"); if (sekcja) sekcja.hidden = !reszta.length;
         pozostale.innerHTML = reszta.length ? `
           <div class="naglowek-sekcji"><h2>Pozostałe programy <em>w regionach</em> <small class="programy__ile">${reszta.length}</small></h2>
           <p class="lead">${w ? `Programy w województwie ${esc(w)}, w których` : "Programy, w których"} teraz nie ma naboru. Kliknij, żeby zobaczyć szczegóły – damy znać, gdy ruszą.</p></div>
           <div class="programy">${reszta.map((n) => wierszProgramu(n, w ? "" : n.woj)).join("")}</div>
-          ${!w && bezProgramu.length ? `<p class="drobny">Obecnie bez programów szkoleniowych: ${bezProgramu.map(esc).join(", ")}.</p>` : ""}` : "";
+          ${!w && !filtr.tekst && bezProgramu.length ? `<p class="drobny">Obecnie bez programów szkoleniowych: ${bezProgramu.map(esc).join(", ")}.</p>` : ""}` : "";
       }
-    };
-    wybor.insertAdjacentHTML("beforeend", woje.map((w) => `<option>${esc(w)}</option>`).join(""));
-    wybor.addEventListener("change", pokaz);
-    pokaz();
+    });
   }
 
   /* Dotacje na szkolenia: ogólnopolskie i branżowe – zakładki wg kategorii */
@@ -251,8 +264,12 @@ const DOTACJE_INWESTYCYJNE = [
   };
   const kraj = document.getElementById("nabory-krajowe");
   if (kraj) {
-    const lista = NABORY_KRAJOWE.filter((n) => !zakonczony(n));
-    const kat = [...new Set(lista.map((n) => n.kategoria || "Inne"))];
+    const pelna = NABORY_KRAJOWE.filter((n) => !zakonczony(n));
+    let lista = pelna, wybranaKat = "Wszystkie";
+    const kat = [...new Set(pelna.map((n) => n.kategoria || "Inne"))];
+    const rysujKraj = () => {
+    lista = pelna.filter((n) => dlaWoj(n) && pasuje(n));
+    licznik.kraj = lista.length;
     const otwarte = (n) => !brakNaboru(n);
     kraj.innerHTML = `
       <div class="zakladki-kat" role="tablist" aria-label="Kategorie naborów">
@@ -261,60 +278,123 @@ const DOTACJE_INWESTYCYJNE = [
       </div>
       <p class="programy__opis" id="kat-opis"></p>
       <div class="programy" id="kat-lista"></div>
-      <p class="drobny">Liczby przy kategoriach: nabory otwarte lub zapowiedziane / wszystkie programy.</p>`;
+      <p class="drobny">Liczby przy kategoriach: nabory otwarte lub zapowiedziane / wszystkie programy.${filtr.woj ? ` Pokazujemy programy dostępne w województwie ${esc(filtr.woj)}.` : ""}</p>`;
+      if (!lista.some((n) => wybranaKat === "Wszystkie" || (n.kategoria || "Inne") === wybranaKat)) wybranaKat = "Wszystkie";
+      pokazKat(wybranaKat);
+    };
     const pokazKat = (k) => {
+      wybranaKat = k;
       kraj.querySelectorAll("[data-kat]").forEach((b) => { const on = b.dataset.kat === k; b.classList.toggle("kat--wl", on); b.setAttribute("aria-selected", on); });
       kraj.querySelector("#kat-opis").textContent = OPISY_KATEGORII[k] || "Wszystkie programy ogólnopolskie i branżowe – najpierw otwarte, potem zapowiedziane.";
-      kraj.querySelector("#kat-lista").innerHTML = lista.filter((n) => k === "Wszystkie" || (n.kategoria || "Inne") === k).sort(sortuj)
-        .map((n) => wierszProgramu(n, k === "Wszystkie" ? n.kategoria : "")).join("");
+      const wiersze = lista.filter((n) => k === "Wszystkie" || (n.kategoria || "Inne") === k).sort(sortuj);
+      kraj.querySelector("#kat-lista").innerHTML = wiersze.length ? wiersze.map((n) => wierszProgramu(n, k === "Wszystkie" ? n.kategoria : "")).join("")
+        : `<p class="programy__brak">Brak programów ogólnopolskich pasujących do wyszukiwania.</p>`;
     };
     kraj.addEventListener("click", (e) => { const b = e.target.closest("[data-kat]"); if (b) pokazKat(b.dataset.kat); });
-    pokazKat("Wszystkie");
-  }
-
-  /* Dotacje na szkolenia: historia (zakończone nabory, od najnowszych) */
-  const hist = document.getElementById("nabory-historia");
-  if (hist) {
-    const dataZ = (t) => dataStartu(t) || new Date(0);
-    const lista = [...NABORY_REGIONALNE, ...NABORY_KRAJOWE].filter(zakonczony).sort((a, b) => dataZ(b.zakonczony) - dataZ(a.zakonczony));
-    if (lista.length) {
-      hist.innerHTML = lista.map((n) => `
-        <li class="historia__pozycja"><span class="historia__data">${esc(n.zakonczony)}</span>
-          <span class="historia__nazwa"><strong>${esc(n.woj || n.kategoria || n.nazwa)}</strong>${n.nazwa && (n.woj || n.kategoria) ? ` · ${esc(n.nazwa)}` : ""}</span>
-          <span class="historia__kwota">${esc(n.kwota || "")}${n.poziom ? ` · ${esc(n.poziom)}` : ""}</span></li>`).join("");
-      document.getElementById("sekcja-historia").hidden = false;
-    }
+    rysowanie.push(rysujKraj);
   }
 
   /* Dotacje na szkolenia: nadchodzące nabory (żółte karty, od najbliższego startu).
      Regionalne – wszystkie zapowiedziane; ogólnopolskie – te z konkretną datą startu (reszta jest w zakładkach). */
   const nad = document.getElementById("nabory-nadchodzace");
   if (nad) {
-    const lista = [
-      ...NABORY_REGIONALNE.filter(nadchodzacy).map((n) => ({ n, tytul: n.woj, woj: n.woj })),
-      ...NABORY_KRAJOWE.filter((n) => nadchodzacy(n) && dataStartu(n.start)).map((n) => ({ n, tytul: n.kategoria || n.nazwa, woj: "" }))
-    ].sort((a, b) => (dataStartu(a.n.start) || 9e15) - (dataStartu(b.n.start) || 9e15));
-    if (lista.length) {
-      const NA_START = innerWidth < 700 ? 4 : 8;
+    const sekcjaNad = document.getElementById("sekcja-nadchodzace");
+    const NA_START = innerWidth < 700 ? 4 : 8;
+    rysowanie.push(() => {
+      const lista = [
+        ...NABORY_REGIONALNE.filter((n) => nadchodzacy(n) && (!filtr.woj || n.woj === filtr.woj) && pasuje(n)).map((n) => ({ n, tytul: n.woj, woj: n.woj })),
+        ...NABORY_KRAJOWE.filter((n) => nadchodzacy(n) && dataStartu(n.start) && dlaWoj(n) && pasuje(n)).map((n) => ({ n, tytul: n.kategoria || n.nazwa, woj: "" }))
+      ].sort((a, b) => (dataStartu(a.n.start) || 9e15) - (dataStartu(b.n.start) || 9e15));
+      licznik.nad = lista.length;
+      nad.nextElementSibling?.classList.contains("wiecej-nadchodzacych") && nad.nextElementSibling.remove();
+      sekcjaNad.hidden = !lista.length;
+      if (!lista.length) { nad.innerHTML = ""; return; }
       nad.innerHTML = lista.map((x) => kartaNadchodzaca(x.tytul, x.n, x.woj)).join("");
       const karty = [...nad.children];
+      /* po zmianie filtra karty pokazujemy od razu (animacja przewijania już nie zadziała) */
+      if (filtr.woj || filtr.tekst) karty.forEach((k) => k.classList.add("widoczny"));
       if (karty.length > NA_START) {
-        const zwin = (tak) => { karty.forEach((k, i) => { k.hidden = tak && i >= NA_START;
-          /* odsłonięte karty pokazujemy od razu (animacja przewijania nie widzi elementów, które były ukryte) */
-          if (!k.hidden && i >= NA_START) { k.style.setProperty("--opoz", `${Math.min(i - NA_START, 6) * 60}ms`); k.classList.add("widoczny"); } }); btn.textContent = tak ? `Pokaż wszystkie zapowiedziane (${karty.length})` : "Zwiń listę"; btn.setAttribute("aria-expanded", !tak); };
         nad.insertAdjacentHTML("afterend", `<p class="wiecej-nadchodzacych"><button type="button" class="przycisk przycisk--obrys" aria-controls="nabory-nadchodzace"></button></p>`);
         const btn = nad.nextElementSibling.querySelector("button");
+        const zwin = (tak) => { karty.forEach((k, i) => { k.hidden = tak && i >= NA_START;
+          if (!k.hidden && i >= NA_START) { k.style.setProperty("--opoz", `${Math.min(i - NA_START, 6) * 60}ms`); k.classList.add("widoczny"); } });
+          btn.textContent = tak ? `Pokaż wszystkie zapowiedziane (${karty.length})` : "Zwiń listę"; btn.setAttribute("aria-expanded", !tak); };
         let zwiniete = true; zwin(true);
         btn.addEventListener("click", () => { zwiniete = !zwiniete; zwin(zwiniete);
-          if (zwiniete) document.getElementById("sekcja-nadchodzace").scrollIntoView({ behavior: "smooth", block: "start" }); });
+          if (zwiniete) sekcjaNad.scrollIntoView({ behavior: "smooth", block: "start" }); });
       }
-      document.getElementById("sekcja-nadchodzace").hidden = false;
-    }
+    });
   }
+
+  /* pole wyszukiwania: podpowiedzi województw, podsumowanie wyników, czyszczenie */
+  const szukajPole = document.getElementById("szukaj-nabor");
+  const odswiez = () => {
+    rysowanie.forEach((f) => f());
+    if (!szukajPole) return;
+    const wynik = document.querySelector(".szukaj-naborow__wynik"), czysc = document.querySelector(".szukaj-naborow__czysc");
+    czysc.hidden = !szukajPole.value;
+    const aktywny = filtr.woj || filtr.tekst;
+    document.querySelector(".szukaj-naborow")?.classList.toggle("aktywny", !!aktywny);
+    if (!aktywny) { wynik.innerHTML = `<span>Wpisz województwo albo nazwę programu, żeby zawęzić listę.</span>`; return; }
+    const cz = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+    const czesci = [
+      [licznik.trwa, "#nabory-regionalne", cz(licznik.trwa, "otwarty nabór", "otwarte nabory", "otwartych naborów")],
+      [licznik.nad, "#sekcja-nadchodzace", cz(licznik.nad, "zapowiedziany", "zapowiedziane", "zapowiedzianych")],
+      [licznik.pozostale, "#sekcja-pozostale", cz(licznik.pozostale, "program bez naboru", "programy bez naboru", "programów bez naboru")],
+      [licznik.kraj, "#nabory-krajowe", cz(licznik.kraj, "program ogólnopolski", "programy ogólnopolskie", "programów ogólnopolskich")],
+    ].filter(([n]) => n);
+    wynik.innerHTML = `<b>${filtr.woj ? esc(filtr.woj) : `„${esc(filtr.tekst)}”`}:</b>&nbsp; ` + (czesci.length
+      ? czesci.map(([n, h, t]) => `<a href="${h}">${n} ${t}</a>`).join(" · ")
+      : "nic nie znaleźliśmy – spróbuj innej nazwy albo zostaw kontakt, sprawdzimy dla Ciebie.");
+  };
+  const ustawFiltr = (woj, tekst = "") => { filtr.woj = woj || ""; filtr.tekst = woj ? "" : tekst; odswiez(); };
+  if (szukajPole) {
+    const lista = document.getElementById("szukaj-podpowiedzi");
+    const ileW = (w) => wszystkieReg.filter((n) => n.woj === w && n.nazwa && !brakNaboru(n)).length;
+    let aktywna = -1, czekaj = 0;
+    const podpowiedzi = () => {
+      const q = bezPl(szukajPole.value);
+      const pasujace = woje.filter((w) => !q || bezPl(w).startsWith(q) || bezPl(w).includes(" " + q) || bezPl(w).includes("-" + q));
+      aktywna = -1;
+      if (!pasujace.length || (pasujace.length === 1 && bezPl(pasujace[0]) === q)) { lista.hidden = true; szukajPole.setAttribute("aria-expanded", "false"); return; }
+      lista.innerHTML = pasujace.map((w, i) => { const ile = ileW(w);
+        return `<li role="option" id="podp-${i}" data-woj="${esc(w)}"><span>${esc(w)}</span><small>${ile ? `${ile} ${cz2(ile)}` : "brak otwartych"}</small></li>`; }).join("");
+      lista.hidden = false; szukajPole.setAttribute("aria-expanded", "true");
+    };
+    const cz2 = (n) => n === 1 ? "otwarty / zapowiedziany" : "otwarte / zapowiedziane";
+    const zamknij = () => { lista.hidden = true; szukajPole.setAttribute("aria-expanded", "false"); szukajPole.removeAttribute("aria-activedescendant"); };
+    const wybierzWoj = (w) => { szukajPole.value = w; zamknij(); ustawFiltr(w); };
+    const zTekstu = () => {
+      const q = bezPl(szukajPole.value);
+      if (!q) return ustawFiltr("");
+      const pasujace = woje.filter((w) => bezPl(w).startsWith(q.replace(/^wojewodztwo\s+/, "")));
+      if (q.length >= 3 && pasujace.length === 1) return ustawFiltr(pasujace[0]);
+      ustawFiltr("", szukajPole.value.trim());
+    };
+    szukajPole.addEventListener("input", () => { podpowiedzi(); clearTimeout(czekaj); czekaj = setTimeout(zTekstu, 220); });
+    szukajPole.addEventListener("focus", podpowiedzi);
+    szukajPole.addEventListener("keydown", (e) => {
+      const opcje = [...lista.querySelectorAll("li")];
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (lista.hidden) podpowiedzi();
+        e.preventDefault(); aktywna = (aktywna + (e.key === "ArrowDown" ? 1 : -1) + opcje.length) % opcje.length;
+        opcje.forEach((o, i) => o.classList.toggle("jest", i === aktywna)); if (opcje[aktywna]) szukajPole.setAttribute("aria-activedescendant", opcje[aktywna].id);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (!lista.hidden && opcje[aktywna]) wybierzWoj(opcje[aktywna].dataset.woj);
+        else { clearTimeout(czekaj); zTekstu(); zamknij(); if (filtr.woj) szukajPole.value = filtr.woj; }
+        document.getElementById("nabory-regionalne")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (e.key === "Escape") { if (!lista.hidden) zamknij(); else { szukajPole.value = ""; ustawFiltr(""); } }
+    });
+    lista.addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); wybierzWoj(li.dataset.woj); } });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".szukaj-naborow")) zamknij(); });
+    document.querySelector(".szukaj-naborow__czysc")?.addEventListener("click", () => { szukajPole.value = ""; ustawFiltr(""); szukajPole.focus(); });
+  }
+  odswiez();
 
   /* Przejście do naboru: ustawia filtr województwa, otwiera szczegóły i przewija do karty */
   const pokazNabor = (woj, id) => {
-    if (wybor && woj && [...wybor.options].some((o) => o.value === woj) && wybor.value !== woj) { wybor.value = woj; wybor.dispatchEvent(new Event("change")); }
+    if (woj && woje.includes(woj) && filtr.woj !== woj) { if (szukajPole) szukajPole.value = woj; ustawFiltr(woj); }
     const el = (id && document.getElementById(id)) || document.getElementById("nabory-regionalne");
     if (!el) return false;
     if (el.hidden) el.hidden = false;

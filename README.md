@@ -132,7 +132,7 @@ Nie używamy zdjęć z banku Wix – ich licencja obejmuje tylko strony stawiane
 Strona ma krótki adres `/j6m/` (plik `j6m/index.html`), który od razu przenosi do części „Program J6M” na stronie `jezyki.html`.
 Domenę j6m.pl przekierowujemy tam **dopiero po przepięciu highline.com.pl na nową stronę**:
 
-- w panelu kru.pl (tam są DNS-y j6m.pl) ustaw **przekierowanie WWW 301** dla `j6m.pl` i `www.j6m.pl` na `https://www.highline.com.pl/j6m/`,
+- w panelu kru.pl (tam są DNS-y j6m.pl) ustaw **przekierowanie WWW 301** dla `j6m.pl` i `www.j6m.pl` na `https://highline.com.pl/j6m/`,
 - **nie ruszaj rekordu MX ani TXT/SPF** – j6m.pl ma własną pocztę (`mail.j6m.pl`),
 - obecna strona j6m.pl (Landingi) przestanie wtedy działać – formularz z Landingi też, zgłoszenia trafiają już przez formularz na stronie Kursy językowe.
 

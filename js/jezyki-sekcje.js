@@ -48,6 +48,9 @@
     const licz = () => {
       czeka = false;
       const r = lista.getBoundingClientRect(), linia = innerHeight * 0.6;
+      /* oś kończy się na środku ostatniego kółka (6), a nie na dole ostatniej karty */
+      const ost = kroki[kroki.length - 1].getBoundingClientRect();
+      lista.style.setProperty("--dol", Math.max(0, r.bottom - (ost.top + parseFloat(getComputedStyle(kroki[kroki.length - 1], "::before").top) + parseFloat(getComputedStyle(kroki[kroki.length - 1], "::before").height) / 2)).toFixed(0) + "px");
       lista.style.setProperty("--postep", Math.max(0, Math.min(1, (linia - r.top) / r.height)).toFixed(3));
       kroki.forEach((k) => k.classList.toggle("jest", k.getBoundingClientRect().top + 30 < linia));
     };

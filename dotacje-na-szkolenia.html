@@ -75,15 +75,28 @@
       </div>
     </section>
 
+    <!-- STREFA NABORÓW: wyszukiwarka (lupka) przyklejona pod menu, a pod nią wszystkie listy naborów -->
+    <div class="nabory-strefa">
+      <div class="szukaj-pasek">
+        <div class="kontener">
+          <div class="szukaj-naborow" role="search">
+            <div class="szukaj-naborow__pole">
+              <svg class="szukaj-naborow__lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+              <label for="szukaj-nabor" class="ukryte">Szukaj naborów</label>
+              <input id="szukaj-nabor" type="search" role="combobox" aria-autocomplete="list" aria-controls="szukaj-podpowiedzi" aria-expanded="false" autocomplete="off" enterkeyhint="search" placeholder="Wpisz województwo, np. małopolskie, albo nazwę programu">
+              <button type="button" class="szukaj-naborow__czysc" aria-label="Wyczyść wyszukiwanie" hidden>×</button>
+            </div>
+            <ul id="szukaj-podpowiedzi" class="szukaj-naborow__podpowiedzi" role="listbox" aria-label="Województwa" hidden></ul>
+            <p class="szukaj-naborow__wynik" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
     <section class="sekcja">
       <div class="kontener">
         <div class="naglowek-sekcji"><h2>Nabory <em>regionalne</em></h2>
           <p class="lead">Otwarte nabory w województwach. Niżej – nabory zapowiedziane i pozostałe programy z pełnym opisem.</p>
           <p class="stan-danych" data-stan-danych></p></div>
-        <div class="filtr">
-          <label for="wybor-woj">Twoje województwo:</label>
-          <select id="wybor-woj"><option value="">Wszystkie</option></select>
-        </div>
         <div class="siatka" id="nabory-regionalne"></div>
       </div>
     </section>
@@ -116,15 +129,7 @@
       </div>
     </section>
 
-    <!-- HISTORIA NABORÓW (pokazuje się sama, gdy nabór w arkuszu się zakończył) -->
-    <section class="sekcja" id="sekcja-historia" hidden>
-      <div class="kontener">
-        <details class="historia">
-          <summary><span class="nadtytul">Archiwum</span><h2>Historia <em>naborów</em></h2><span class="historia__ikona" aria-hidden="true">+</span></summary>
-          <ol class="historia__lista" id="nabory-historia"></ol>
-        </details>
-      </div>
-    </section>
+    </div><!-- /nabory-strefa -->
 
 
     <!-- OPINIE -->

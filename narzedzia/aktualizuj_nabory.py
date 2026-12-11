@@ -13,7 +13,7 @@ Zasady:
   (dane klientów i dokumenty wewnętrzne nie mogą trafić na publiczną stronę).
 - Status liczy się na podstawie kolumny "TERMIN NABORU":
     "brak naboru", "wstrzymany", "zawieszony"           → brak naboru
-    "projekt zamknięty/zamknął się …"                    → historia (zakończony)
+    "projekt zamknięty/zamknął się …"                    → zakończony (nie pokazujemy na stronie)
     daty, np. "7-11.12.2026", "od 8.01.2027"            → start/koniec – strona sama przełącza status w dniu startu/końca
     "nabór otwarty", "ciągły", "trwa"                    → nabór trwa
     "styczeń 2027, planowany", "termin ogłoszą …"       → nadchodzący

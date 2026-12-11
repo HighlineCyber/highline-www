@@ -411,11 +411,14 @@
     try {
       const t = sessionStorage.getItem("hl-temat"), w = sessionStorage.getItem("hl-woj");
       const p = sessionStorage.getItem("hl-prac"), sz = sessionStorage.getItem("hl-szukam");
-      if (t) form.wiadomosc.value = t + "\n";
+      /* temat, który już jest zaznaczonym kafelkiem (np. „Tłumaczenia”), nie trafia do komentarza – komentarz zostaje pusty i opcjonalny */
+      const kafelki = sz ? sz.split("|") : [];
+      if (t && !kafelki.includes(t) && form.wiadomosc && !form.wiadomosc.value.includes(t)) form.wiadomosc.value = t + "\n";
       if (w && form.wojewodztwo) form.wojewodztwo.value = w;
       /* zaznacz od razu liczbę pracowników i „Czego szukasz?” na podstawie kreatora / kalkulatora / karty */
       if (p) form.querySelectorAll('[name="pracownicy"]').forEach((r) => { r.checked = r.value === p; });
-      if (sz) sz.split("|").forEach((v) => { const c = form.querySelector(`[name="temat"][value="${v}"]`); if (c) c.checked = true; });
+      /* kliknięty przycisk zaznacza swój kafelek zamiast dokładać kolejne do wcześniej zaznaczonych */
+      if (sz) { form.querySelectorAll('[name="temat"]').forEach((c) => { c.checked = kafelki.includes(c.value); }); }
       ["hl-temat", "hl-woj", "hl-prac", "hl-szukam"].forEach((k) => sessionStorage.removeItem(k));
       if (t || p || sz) form.dispatchEvent(new Event("change"));
     } catch (_) {}

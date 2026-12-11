@@ -36,16 +36,20 @@
       svg.setAttribute("viewBox", `0 0 ${r0.width} ${r0.height}`);
       if (pkt.length < 2 || pkt[1][1] >= pkt[0][1] + 200) { sciezka.setAttribute("d", ""); grot.setAttribute("d", ""); return; } // układ pionowy (telefon) – bez linii
       const start = [pkt[0][0] - 46, pkt[0][1] + 10];
-      const koniec = [r0.width - 10, pkt[pkt.length - 1][1] - 60];
+      const koniec = [r0.width - 26, pkt[pkt.length - 1][1] - 64];
       const wszystkie = [start, ...pkt, koniec];
       let d = `M${start[0]},${start[1]}`;
       for (let i = 1; i < wszystkie.length; i++) {
         const [x0, y0] = wszystkie[i - 1], [x1, y1] = wszystkie[i], sx = (x0 + x1) / 2;
-        d += ` C${sx},${y0} ${sx},${y1} ${x1},${y1}`;
+        /* ostatni odcinek kończy się lekko w górę, jak wykres wzrostu */
+        d += i === wszystkie.length - 1 ? ` C${sx},${y0} ${x1 - 46},${y1 + 16} ${x1},${y1}` : ` C${sx},${y0} ${sx},${y1} ${x1},${y1}`;
       }
       sciezka.setAttribute("d", d);
-      grot.setAttribute("d", `M${koniec[0] - 14},${koniec[1] - 2} L${koniec[0]},${koniec[1]} L${koniec[0] - 6},${koniec[1] + 13}`);
       dl = sciezka.getTotalLength();
+      /* grot symetryczny, ustawiony wzdłuż kierunku linii na samym końcu */
+      const p1 = sciezka.getPointAtLength(Math.max(0, dl - 10)), kat = Math.atan2(koniec[1] - p1.y, koniec[0] - p1.x);
+      const ramie = (o) => [koniec[0] - 13 * Math.cos(kat + o), koniec[1] - 13 * Math.sin(kat + o)].map((v) => v.toFixed(1)).join(",");
+      grot.setAttribute("d", `M${ramie(0.5)} L${koniec[0].toFixed(1)},${koniec[1].toFixed(1)} L${ramie(-0.5)}`);
       sciezka.style.strokeDasharray = dl; postep();
     };
     const postep = () => {
