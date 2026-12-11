@@ -154,3 +154,7 @@ Arkusz Google + powiadomienie mailem (bez kosztów, ok. 5 minut):
 5. Wyślij próbne zgłoszenie z obu formularzy – w arkuszu pojawią się zakładki „Dotacje” i „Kursy językowe”, a na office@highline.com.pl przyjdzie mail.
 
 Adres powiadomień zmienisz na górze skryptu (`POWIADOMIENIA`). Po każdej zmianie skryptu: **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja**.
+
+## Numery wersji plików (żeby odwiedzający od razu widzieli zmiany)
+
+Odnośniki do `css/` i `js/` w plikach .html mają końcówkę `?v=…`. Po zmianie dowolnego pliku CSS/JS uruchom `python3 narzedzia/wersje.py` i wgraj też zmienione pliki .html. Jeśli edytujesz tylko `js/ustawienia.js` przez stronę GitHuba i nie uruchomisz skryptu, nic się nie zepsuje – odwiedzający zobaczą zmianę najpóźniej po ok. 10 minutach.
