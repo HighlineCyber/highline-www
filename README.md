@@ -3,6 +3,8 @@
 Strona firmowa Highline – zwykłe pliki HTML, CSS i JavaScript, bez kreatora i bez abonamentu.
 Publikowana przez **GitHub Pages**: każda zapisana zmiana w tym repozytorium po ok. 1 minucie jest na stronie.
 
+**Edytujesz z pomocą Claude?** Zasady pracy, stylu i bezpieczeństwa są w [`CLAUDE.md`](CLAUDE.md), a cotygodniowa aktualizacja naborów – w [`narzedzia/AKTUALIZACJA-NABOROW.md`](narzedzia/AKTUALIZACJA-NABOROW.md).
+
 ## Jak zmienić treść (bez programowania)
 
 1. Otwórz odpowiedni plik w repozytorium na github.com.
