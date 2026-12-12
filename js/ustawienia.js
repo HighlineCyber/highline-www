@@ -81,7 +81,7 @@ window.HIGHLINE = {
      • Formspree lub podobna usługa, np. "https://formspree.io/f/abcdwxyz".
      To NIE jest hasło – można go trzymać w publicznym repo.
      Pusty = formularz otworzy program pocztowy z gotową wiadomością. */
-  formularzAdres: "",
+  formularzAdres: "https://script.google.com/macros/s/AKfycbzOIf3hDFWDJ3jeex8wXG1nzIDiAbzGn8N0cTm_ylJl8tFm4kh6pQAPDilji7ZtzRE/exec",
 
   /* --- Menu --- */
   menu: [
