@@ -92,13 +92,5 @@
     p.appendChild(tor); p.classList.add("partnerzy--pasek");
   });
 
-  /* ---------- 5. Magnetyczne przyciski ---------- */
-  if (ruch && dokladnyKursor) document.addEventListener("pointermove", (e) => {
-    const b = e.target.closest(".przycisk");
-    document.querySelectorAll(".przycisk.magnes").forEach((x) => { if (x !== b) { x.classList.remove("magnes"); x.style.translate = ""; } });
-    if (!b || b.closest("form")) return;
-    const r = b.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-    b.classList.add("magnes"); b.style.translate = `${dx * 8}px ${dy * 6}px`;
-  });
+  /* (5. „Magnetyczne” przyciski usunięte 12.12.2026 – jedna, spokojna reakcja na najechanie dla wszystkiego, co klikalne) */
 }

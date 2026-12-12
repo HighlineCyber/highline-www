@@ -261,7 +261,7 @@
             <g class="mapa-hero__polska" filter="url(#cien-polski)"><g class="mapa-hero__obrys" aria-hidden="true">${Object.values(M.woj).map((k) => `<path d="${k.d}"/>`).join("")}</g>${ksztalty}</g>
             <g class="polysk" clip-path="url(#klip-polska)" aria-hidden="true"><rect x="-260" y="-40" width="200" height="${M.h + 80}" fill="url(#grad-polysk)" transform="skewX(-18)"/></g>
           </svg>
-          <button type="button" class="teraz" hidden><span class="teraz__tresc"></span><span class="teraz__pasek" aria-hidden="true"><span></span></span></button>
+          <button type="button" class="teraz" tabindex="-1" aria-hidden="true" hidden><span class="teraz__tresc"></span><span class="teraz__pasek" aria-hidden="true"><span></span></span></button>
           <div class="dymek" role="dialog" aria-live="polite" hidden></div>
         </div>
         <div class="mapa-hero__stopka">
@@ -338,15 +338,16 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !dymek.hidden) zamknij(); });
     document.addEventListener("click", (e) => { if (!dymek.hidden && !e.target.closest(".mapa-hero")) zamknij(); });
     /* Co kilka sekund "zapala się" kolejne województwo z naborem: złota fala w jego granicach,
-       odliczanie kwoty i karta "Teraz na mapie" tuż przy nim. Gdy ktoś otworzy szczegóły – pauza,
-       po zamknięciu dymka animacja wraca sama. */
+       odliczanie kwoty i karta "Teraz na mapie" tuż przy nim. Gdy tylko ktoś zacznie sam korzystać z mapy
+       (najedzie myszką, dotknie ekranu, klawiszem Tab), pokaz zatrzymuje się na stałe – nic już nie wyskakuje
+       przy innym województwie niż to, które ktoś chce kliknąć. */
     const teraz = box.querySelector(".teraz"), terazTresc = teraz.querySelector(".teraz__tresc");
     const klip = svg.querySelector("#fala-klip path");
     const fala = document.createElementNS("http://www.w3.org/2000/svg", "g");
     fala.setAttribute("class", "fala-woj"); fala.setAttribute("clip-path", "url(#fala-klip)"); fala.setAttribute("aria-hidden", "true");
     const aktywne = [...polska.querySelectorAll(".woj:not(.woj--brak)")].sort(() => Math.random() - 0.5);
     const CZAS = 4600;
-    let i = 0, licznik = null, biezacy = null, wznowTimer = null;
+    let i = 0, licznik = null, biezacy = null, wznowTimer = null, recznie = false;
     const odlicz = (el, cel, dop = "") => {
       const t0 = performance.now();
       const krok = (t) => { const p = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(cel / 1000 * e) + " tys." + dop; if (p < 1) requestAnimationFrame(krok); else el.textContent = tys(cel) + dop; };
@@ -358,7 +359,7 @@
     };
     const pokazNastepne = () => {
       wyczysc();
-      if (!aktywne.length || !dymek.hidden) return;
+      if (recznie || !aktywne.length || !dymek.hidden) return;
       const g = aktywne[i++ % aktywne.length], woj = g.dataset.woj, k = M.woj[woj], n = poWoj[woj];
       biezacy = woj;
       g.classList.add("woj--zacheta"); polska.appendChild(g);
@@ -367,7 +368,7 @@
       polska.appendChild(fala);
       odlicz(g.querySelector(".woj__kwota"), n.kwotaMax, n.naOs ? "/os." : "");
       terazTresc.innerHTML = `<span class="teraz__status${n.status === "wkrotce" ? " teraz__status--wkrotce" : ""}">${n.status === "wkrotce" ? "Start " + esc(n.start) : "Nabór trwa"}${n.lista.length > 1 ? ` · ${ileNab(n.lista.length)}` : ""}</span>
-        <strong>${esc(woj)}</strong><em>do ${kwHtml(n)}</em><small>Zobacz szczegóły <span aria-hidden="true">→</span></small>`;
+        <strong>${esc(woj)}</strong><em>do ${kwHtml(n)}</em>`;
       const x = (k.x - vb[0]) / vb[2] * 100, y = (k.y - vb[1]) / vb[3] * 100;
       teraz.style.left = x + "%"; teraz.style.top = y + "%";
       teraz.dataset.poz = (y < 38 ? "dol" : "gora") + (x < 30 ? "-lewo" : x > 70 ? "-prawo" : "");
@@ -377,13 +378,21 @@
     };
     const zatrzymaj = () => { clearInterval(licznik); clearTimeout(wznowTimer); licznik = null; wyczysc(); };
     const wznow = () => {
-      if (!ruch) return;
+      if (!ruch || recznie) return;
       clearTimeout(wznowTimer);
       wznowTimer = setTimeout(() => { if (!dymek.hidden) return; pokazNastepne(); clearInterval(licznik); licznik = setInterval(pokazNastepne, CZAS); }, 2200);
     };
-    teraz.addEventListener("click", (e) => { e.stopPropagation(); const w = biezacy; zatrzymaj(); if (w) pokaz(w); });
-    svg.addEventListener("click", (e) => { if (e.target.closest(".woj")) zatrzymaj(); });
-    if (ruch) { setTimeout(() => { pokazNastepne(); licznik = setInterval(pokazNastepne, CZAS); }, 1400); }
+    /* użytkownik przejmuje mapę: pokaz znika i już nie wraca */
+    const przejmij = () => { if (recznie) return; recznie = true; zatrzymaj(); };
+    const plotno = box.querySelector(".mapa-hero__plotno");
+    plotno.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") przejmij(); });
+    /* dotyk/klik na mapie: zatrzymaj pokaz, zanim kliknięcie trafi do województwa.
+       Karta „Teraz na mapie” to tylko informacja – nie przechwytuje kliknięć (pointer-events: none w CSS),
+       więc dotknięcie zawsze otwiera to województwo, które jest pod palcem. */
+    plotno.addEventListener("pointerdown", przejmij, true);
+    svg.addEventListener("focusin", przejmij);
+    svg.addEventListener("click", (e) => { if (e.target.closest(".woj")) przejmij(); });
+    if (ruch) { setTimeout(() => { if (recznie) return; pokazNastepne(); licznik = setInterval(pokazNastepne, CZAS); }, 1400); }
   };
 
   /* ================= KALKULATOR ================= */

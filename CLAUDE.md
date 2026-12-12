@@ -63,6 +63,9 @@ Charakter: spokojna elegancja, „zmierzch na papierze”: szałwia → głębok
   Nie dodawaj nowych kolorów, czcionek, cieni ani animacji. Jeśli naprawdę potrzebny jest nowy styl, dopisz go na końcu `css/style.css`
   z komentarzem, ograniczony klasą nowej sekcji, tak żeby nie zmienił niczego innego.
 - Bez neonów, kolorowych gradientów, emoji w treści, podkreśleń pędzlem, stockowych ikon w innym stylu.
+- **Animacje przy najechaniu: unosi się tylko to, co da się kliknąć** (przyciski, karty-linki, kafle wyboru, znaki z linkiem). Karty z samą
+  informacją stoją w miejscu. Wspólne reguły są w bloku „Jednolite reakcje na najechanie” na końcu `css/style.css` – nowe klikalne
+  elementy dopisuj tam, nie twórz własnych animacji. Na telefonie nic się nie unosi po dotknięciu.
 - Sprawdź wygląd na komputerze **i na telefonie** (390 px szerokości).
 
 ## 5. Jak wprowadzić zmianę – krok po kroku

@@ -63,7 +63,7 @@ p { margin: 0 0 1em; }
   background: var(--zloto); color: var(--bialy); font: 600 16px/1.2 var(--font);
   text-decoration: none; cursor: pointer; transition: background .2s, transform .2s;
 }
-.przycisk:hover { background: var(--zloto-ciemne); transform: translateY(-1px); }
+.przycisk:hover { background: var(--zloto-ciemne); }
 .przycisk--obrys { background: transparent; color: var(--zielen); box-shadow: inset 0 0 0 1.5px var(--zielen); }
 .przycisk--obrys:hover { background: var(--zielen); color: var(--bialy); }
 .link-strzalka { color: var(--zielen); font-weight: 600; text-decoration: none; }
@@ -172,7 +172,6 @@ a.karta:hover, .szkolenie:hover { border-color: var(--linia-ciemna); }
 .partnerzy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 760px) { .partnerzy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .partner { display: grid; place-items: center; min-height: 112px; padding: 18px 24px; border-radius: 18px; background: var(--bialy); border: 1px solid var(--linia); color: var(--zielen); font-weight: 600; text-align: center; transition: transform .2s; }
-.partner:hover { transform: translateY(-3px); }
 .partner--ciemny { background: var(--zielen); border-color: var(--zielen); color: var(--bialy); }
 .partner img { max-height: 56px; max-width: 82%; width: auto; object-fit: contain; }
 
@@ -186,7 +185,6 @@ a.karta:hover, .szkolenie:hover { border-color: var(--linia-ciemna); }
 
 /* Kategorie szkoleń */
 .szkolenie { text-decoration: none; display: flex; flex-direction: column; gap: 14px; transition: transform .2s, box-shadow .2s; }
-.szkolenie:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(45,63,37,.35); }
 .szkolenie svg { width: 58px; height: 58px; color: var(--zielen); }
 .szkolenie h3 { margin: 0; }
 .szkolenie .link-strzalka { margin-top: auto; }
@@ -262,7 +260,6 @@ select, input, textarea {
 }
 .filtr select { width: auto; min-width: 240px; }
 .nabor { display: flex; flex-direction: column; gap: 14px; padding: 26px; transition: transform .25s, box-shadow .25s, border-color .25s; }
-.nabor:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -30px rgba(45,63,37,.45); border-color: var(--linia-ciemna); }
 .nabor__gora { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
 .nabor__gora > div { display: contents; }
 .nabor__gora > div > :first-child { grid-column: 1; grid-row: 1; justify-self: start; }
@@ -271,7 +268,6 @@ select, input, textarea {
 .nabor__gora > div > h3:first-child { grid-row: 1; grid-column: 1; }
 .nabor__gora h3 { text-transform: capitalize; margin: 10px 0 0; font-size: 21px; line-height: 1.15; }
 .nabor__sylwetka { flex: none; width: 58px; height: 58px; filter: drop-shadow(0 6px 8px rgba(45,63,37,.18)); transition: transform .3s cubic-bezier(.2,.7,.2,1); }
-.nabor:hover .nabor__sylwetka { transform: rotate(-6deg) scale(1.08); }
 .nabor__kwota { margin: 2px 0 0; color: var(--zielen); font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; white-space: nowrap; }
 .nabor__kwota small { display: block; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--tekst); margin-bottom: 4px; }
 .nabor__poziom p { margin: 8px 0 0; font-size: 14px; }
@@ -477,8 +473,6 @@ select, input, textarea {
 
 /* Magnetyczne przyciski */
 .przycisk { transition: translate .25s cubic-bezier(.2,.7,.2,1), background .2s, transform .2s, box-shadow .25s; }
-.przycisk.magnes { box-shadow: 0 14px 30px -14px rgba(176,140,56,.75); }
-.przycisk--obrys.magnes { box-shadow: 0 14px 30px -16px rgba(45,63,37,.5); }
 
 /* ---------- Mapa ---------- */
 .mapa { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
@@ -655,7 +649,7 @@ select, input, textarea {
 .kafel { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 16px; min-height: 96px; border-radius: 18px; border: 1.5px solid var(--linia); background: var(--bialy); color: var(--zielen); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s, background .2s; }
 .kafel strong { font-size: 18px; line-height: 1.2; }
 .kafel span { font-size: 13px; color: var(--tekst); }
-.kafel:hover { border-color: var(--zloto); transform: translateY(-3px); box-shadow: 0 16px 30px -20px rgba(45,63,37,.5); }
+.kafel:hover { border-color: var(--zloto); }
 .kafel.wybrany { border-color: var(--zielen); background: var(--szalwia); box-shadow: inset 0 0 0 1.5px var(--zielen); }
 .kafel--temat { align-items: center; text-align: center; justify-content: center; min-height: 112px; }
 .kafel--temat svg { width: 40px; height: 40px; }
@@ -739,8 +733,8 @@ select, input, textarea {
 .teraz[data-poz^="dol"] { --ty: 30px; }
 .teraz::after { content: ""; position: absolute; left: calc(var(--tx) * -1); bottom: -6px; width: 11px; height: 11px; background: #1C2717; border-right: 1px solid rgba(227,199,127,.5); border-bottom: 1px solid rgba(227,199,127,.5); transform: translateX(-50%) rotate(45deg); }
 .teraz[data-poz^="dol"]::after { bottom: auto; top: -6px; background: #2A3A23; border: 0; border-left: 1px solid rgba(227,199,127,.5); border-top: 1px solid rgba(227,199,127,.5); }
-.teraz:hover { border-color: var(--zloto); }
 .teraz[hidden] { display: none; }
+.teraz { pointer-events: none; cursor: default; } /* tylko informacja – kliknięcie trafia w województwo pod spodem */
 .teraz.gra { animation: teraz-wejscie .45s cubic-bezier(.2,.8,.2,1.15); }
 @keyframes teraz-wejscie { from { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + 10px)) scale(.94); } }
 .teraz__tresc { display: grid; gap: 0; }
@@ -751,7 +745,6 @@ select, input, textarea {
 .teraz__tresc strong { color: #fff; font-family: var(--font-akcent); font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.15; text-transform: capitalize; }
 .teraz__tresc em { font-style: normal; color: #E9CE84; font-weight: 700; font-size: 18px; letter-spacing: -.01em; margin-top: 1px; }
 .teraz__tresc small { font-size: 11.5px; color: rgba(221,227,216,.7); margin-top: 5px; transition: color .2s; }
-.teraz:hover .teraz__tresc small { color: #fff; }
 .teraz__pasek { display: block; height: 2px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 9px; }
 .teraz__pasek span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--zloto), #F0D99A); }
 .teraz.gra .teraz__pasek span { animation: teraz-pasek var(--czas, 4600ms) linear forwards; }
@@ -837,7 +830,6 @@ h1 em, h2 em, .podkreslenie { font-family: var(--font-akcent); font-style: itali
 .pasek-znakow .znak img { max-height: 84px; max-width: 170px; width: auto; transition: transform .3s; }
 .znak__podpis { font-size: 13px; color: var(--tekst); text-align: center; }
 a.znak:hover .znak__podpis { color: var(--zloto-ciemne); }
-a.znak:hover img { transform: scale(1.05); }
 @media (max-width: 760px) { .pasek-znakow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } .pasek-znakow .znak:nth-child(3) { border-left: 0; } .znak__logo { height: 70px; } .pasek-znakow .znak img { max-height: 64px; max-width: 130px; } }
 
 /* Kreator: lewa kolumna */
@@ -879,9 +871,6 @@ a.znak:hover img { transform: scale(1.05); }
   .osoba-karta .osoba__kontakt { opacity: 0; transform: translateY(10px); }
   .osoba-karta:hover .osoba__kontakt, .osoba-karta:focus-within .osoba__kontakt { opacity: 1; transform: none; }
 }
-.osoba-karta:hover { transform: translateY(-6px); border-color: rgba(200,162,75,.6); box-shadow: 0 30px 50px -30px rgba(45,63,37,.55); }
-.osoba-karta:hover .osoba__ramka::after { inset: -14px; opacity: .2; }
-.osoba-karta:hover .osoba__ramka img { transform: scale(1.06); }
 
 /* Prezes: wyróżniona, pozioma karta */
 .osoba-wyrozniona { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 44px); align-items: center; max-width: 760px; margin: 0 auto clamp(36px, 4vw, 56px); padding: clamp(24px, 3.5vw, 40px); border-radius: 30px; overflow: hidden;
@@ -922,9 +911,7 @@ a.znak:hover img { transform: scale(1.05); }
   background: #FFFFFF; box-shadow: 0 14px 30px -24px rgba(45,63,37,.45); transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s; }
 .partner::before { content: ""; position: absolute; inset: 7px; border-radius: 14px; border: 1px solid rgba(200,162,75,.22); pointer-events: none; transition: border-color .3s, inset .3s; }
 .partner img { position: relative; transition: transform .3s; }
-.partner:hover { transform: translateY(-4px); border-color: rgba(200,162,75,.6); box-shadow: 0 24px 40px -26px rgba(45,63,37,.55); }
 .partner:hover::before { border-color: rgba(200,162,75,.55); inset: 5px; }
-.partner:hover img { transform: scale(1.04); }
 .partner--ciemny { background: radial-gradient(80% 120% at 100% 0%, rgba(200,162,75,.18), transparent 60%), linear-gradient(160deg, #31462A, #1E2A19); border-color: rgba(200,162,75,.45); }
 .partner--ciemny::before { border-color: rgba(227,199,127,.35); }
 .partnerzy__tor .partner { flex: none; width: 240px; }
@@ -1372,7 +1359,6 @@ a.znak:hover img { transform: scale(1.05); }
 /* ---------- JĘZYKI: kafelki „Uczymy języka, którego naprawdę używasz” ---------- */
 .j-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .j-kafel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; min-height: 270px; padding: 26px; border-radius: 26px; background: var(--bialy); border: 1px solid var(--linia); box-shadow: 0 24px 50px -40px rgba(45,63,37,.5); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-.j-kafel:hover { transform: translateY(-4px); box-shadow: 0 34px 60px -36px rgba(45,63,37,.55); }
 .j-kafel h3 { margin: 0; font-size: 18px; line-height: 1.3; color: var(--zielen); }
 .j-kafel p { margin: 0; font-size: 14.5px; line-height: 1.55; }
 .j-kafel .j-kafel__nr { margin-top: 0; padding-top: 22px; font: italic 500 16px/1 var(--font-akcent); color: var(--zloto-ciemne); }
@@ -1750,7 +1736,7 @@ a.znak:hover img { transform: scale(1.05); }
 /* ---------- Nagłówek: przycisk działu językowego (na prawo od „Wypełnij formularz”) ---------- */
 .naglowek:not(.kompakt) .menu a.menu__wyr { display: none; }
 .naglowek__dzial { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px 0 14px; border-radius: 14px; background: var(--zielen); color: #F4DE9E; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(233,206,132,.35); transition: background .25s, box-shadow .25s, transform .25s; }
-.naglowek__dzial:hover { background: #3A5030; transform: translateY(-1px); }
+.naglowek__dzial:hover { background: #3A5030; }
 .naglowek__dzial[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--zloto), 0 10px 22px -14px rgba(45,63,37,.9); }
 .naglowek__dzial .menu__ikona { display: inline-flex; }
 .naglowek__dzial .menu__ikona svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -1808,7 +1794,6 @@ a.znak:hover img { transform: scale(1.05); }
 @keyframes jkreska { to { stroke-dashoffset: 0; } }
 /* bez filtrów i obrotu całego elementu – przeglądarka rysuje pieczęć jako wektor, ostro na każdym ekranie */
 .j-pieczec-hero { position: absolute; z-index: 3; top: -14px; right: -168px; width: 150px; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 18px 30px -14px rgba(45,63,37,.45); transition: box-shadow .3s, translate .3s; animation: jpieczec .6s 1.2s ease-out both; }
-.j-pieczec-hero:hover { translate: 0 -3px; box-shadow: 0 24px 36px -14px rgba(45,63,37,.5); }
 .j-pieczec-hero:focus-visible { outline: 3px solid var(--zloto); outline-offset: 4px; }
 .j-pieczec-hero svg { display: block; width: 100%; height: 100%; overflow: visible; text-rendering: geometricPrecision; }
 .j-pieczec-hero__tlo { fill: var(--zielen); }
@@ -1867,3 +1852,36 @@ a.znak:hover img { transform: scale(1.05); }
   .szukaj-naborow__wynik { font-size: 12.5px; }
   .nabory-strefa section { scroll-margin-top: 170px; }
 }
+
+/* =====================================================================
+   Jednolite reakcje na najechanie (12.12.2026)
+   Zasada: UNOSI SIĘ TYLKO TO, CO DA SIĘ KLIKNĄĆ (przyciski, linki-karty, kafle wyboru, znaki z linkiem do rejestru, film).
+   Karty z samą informacją (nabory, opinie, partnerzy, zespół, kafle J6M) stoją w miejscu.
+   Na ekranach dotykowych nie ma „najechania”, więc tam nic się nie podnosi po dotknięciu.
+   ===================================================================== */
+.przycisk, .naglowek__dzial, a.karta, .kafel, a.znak, .wideo { transition: transform .22s ease, box-shadow .22s ease, background-color .2s, border-color .2s, color .2s; }
+@media (hover: hover) and (pointer: fine) {
+  .przycisk:hover, .naglowek__dzial:hover { transform: translateY(-2px); }
+  a.karta:hover, .kafel:hover, a.znak:hover, .wideo:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -24px rgba(45,63,37,.45); }
+  a.znak:hover { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .przycisk:hover, .naglowek__dzial:hover, a.karta:hover, .kafel:hover, a.znak:hover, .wideo:hover { transform: none; }
+}
+
+/* Lista programów w kalkulatorze: nazwa po lewej, kwota zawsze w tej samej kolumnie po prawej (nie wychodzi poza kartę) */
+.kalk__lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.kalk__lista li > span { min-width: 0; }
+.kalk__lista li > strong, .kalk__lista li > a { justify-self: end; text-align: right; white-space: nowrap; }
+
+/* Listy rozwijane (województwo itp.): własna strzałka i ten sam wygląd na iPhonie, Androidzie i komputerze.
+   Bez tego Safari na iPhonie rysuje swoje niższe pole i etykieta „Województwo” nachodzi na tekst. */
+select, .pole--p select, .pole--p select:hover, .pole--p select:focus, .kalk select, .filtr select {
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%232D3F25' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px;
+  padding-right: 44px; text-overflow: ellipsis;
+}
+.kalk select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pole--p select { min-height: 58px; line-height: 1.4; }
+select::-ms-expand { display: none; }
