@@ -55,6 +55,28 @@
     });
   };
   /* uruchamia dopasowanie teraz, po zmianie klas (zaznaczenie, zachęta) i po zmianie rozmiaru okna */
+  /* Złota ramka województwa pod kursorem – rysowana jako osobna linia NA SAMYM WIERZCHU mapy.
+     (W SVG nie ma warstw: bez tego białe granice sąsiadów narysowanych później przykrywały część złotej ramki,
+     więc raz było widać całą, a raz tylko kawałek.) Ramka rusza się razem z województwem (ta sama animacja). */
+  const ramkaNaWierzchu = (svg) => {
+    const pierwszy = svg.querySelector(".woj"); if (!pierwszy) return;
+    const rodzic = pierwszy.parentNode;
+    const ramka = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    ramka.setAttribute("class", "woj-ramka"); ramka.setAttribute("aria-hidden", "true");
+    let aktualne = null;
+    const pokazRamke = (g) => {
+      if (g === aktualne) return;
+      aktualne = g; ramka.classList.remove("widoczna");
+      if (!g) return;
+      ramka.setAttribute("d", g.querySelector("path").getAttribute("d"));
+      rodzic.appendChild(ramka); void ramka.getBoundingClientRect();
+      ramka.classList.add("widoczna");
+    };
+    svg.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") pokazRamke(e.target.closest(".woj")); });
+    svg.addEventListener("pointerleave", () => pokazRamke(null));
+    svg.addEventListener("focusin", (e) => pokazRamke(e.target.closest(".woj")));
+    svg.addEventListener("focusout", () => pokazRamke(null));
+  };
   const pilnujEtykiet = (svg) => {
     let czeka = false;
     const raz = () => { if (czeka) return; czeka = true; requestAnimationFrame(() => { czeka = false; dopasujEtykiety(svg); }); };
@@ -207,7 +229,7 @@
       </div>`;
 
     const svg = el.querySelector("svg"), panel = el.querySelector(".mapa__panel");
-    pilnujEtykiet(svg);
+    pilnujEtykiet(svg); ramkaNaWierzchu(svg);
     const zaznacz = (woj) => {
       svg.querySelectorAll(".woj").forEach((g) => g.classList.toggle("woj--wybrane", g.dataset.woj === woj));
       svg.classList.toggle("ma-wybor", !!woj);
@@ -269,7 +291,7 @@
         </div>
       </div>`;
     const box = el.querySelector(".mapa-hero"), svg = box.querySelector(".mapa-hero__plotno svg"), dymek = box.querySelector(".dymek"), polska = svg.querySelector(".mapa-hero__polska");
-    pilnujEtykiet(svg);
+    pilnujEtykiet(svg); ramkaNaWierzchu(svg);
     let interakcja = false;
     /* Dymek nie może wyjść poza widoczną część hero (hero ucina nadmiar, a u góry jest przyklejony nagłówek).
        Wybieramy stronę (nad / pod województwem) z większą ilością miejsca i w razie potrzeby skracamy przewijaną listę. */

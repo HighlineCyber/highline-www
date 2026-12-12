@@ -495,6 +495,8 @@ select, input, textarea {
 .woj.woj--wkrotce .woj__kwota { fill: #7A5D17; }
 .woj.woj--wkrotce .woj__ile--wkrotce { fill: #9A7522; font-weight: 700; letter-spacing: .04em; }
 .woj:hover path, .woj:focus-visible path { transform: translateY(-4px) scale(1.03); filter: url(#cien-woj); stroke: var(--zloto); stroke-width: 2.5; }
+.woj-ramka { fill: none; stroke: var(--zloto); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform .3s cubic-bezier(.2,.7,.2,1), opacity .15s; }
+.woj-ramka.widoczna { opacity: 1; transform: translateY(-4px) scale(1.03); } /* ta sama zmiana co .woj:hover path – ramka leży dokładnie na województwie */
 .ma-wybor .woj:not(.woj--wybrane) path { filter: grayscale(.55) brightness(1.1); }
 .ma-wybor .woj:not(.woj--wybrane) .woj__kwota, .ma-wybor .woj:not(.woj--wybrane) .woj__ile { opacity: .5; }
 .woj--wybrane path { stroke: var(--zloto); stroke-width: 3; transform: translateY(-5px) scale(1.04); filter: url(#cien-woj); }
