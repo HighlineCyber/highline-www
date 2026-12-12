@@ -93,19 +93,20 @@ Warto dopisać Microsoft Clarity do polityki prywatności.
 
 Repozytorium jest **publiczne**. Nigdy nie wpisuj tu haseł, kluczy API, tokenów ani danych osobowych klientów.
 
-## Domena highline.com.pl (jednorazowo)
+## Domena highline.com.pl (podpięta 12.12.2026)
 
-1. Repozytorium → **Settings → Pages**: Source = *Deploy from a branch*, gałąź `main`, folder `/ (root)`.
-2. W **Custom domain** wpisz `www.highline.com.pl` i zapisz (GitHub sam doda plik `CNAME`).
-3. W panelu DNS domeny ustaw **tylko**:
-   - `www` → CNAME → `<nazwa-organizacji>.github.io`
-   - `@` → A → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `@` → AAAA → `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-4. **Nie ruszaj** rekordów MX, TXT (SPF), DKIM ani DMARC – od nich zależy poczta w Google Workspace.
-5. Po kilku godzinach zaznacz **Enforce HTTPS**.
+- GitHub → **Settings → Pages**: źródło *Deploy from a branch*, gałąź `main`, folder `/ (root)`; **Custom domain** = `highline.com.pl` (plik `CNAME` w repo).
+- DNS w kru.pl (panel node15.kru.pl → Zarządzanie DNS):
+  - `highline.com.pl.` → A → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+  - `www` → CNAME → `highlinecyber.github.io.` – **po przeniesieniu repo do organizacji zmień na `<nazwa-organizacji>.github.io.`**
+- **Nie ruszaj** rekordów MX, TXT (SPF, weryfikacje), `_dmarc`, `google._domainkey` ani innych subdomen (portal, kursy, translate, onboardings…).
+- Po wystawieniu certyfikatu zaznacz w ustawieniach Pages **Enforce HTTPS**.
 
-Zanim domena zostanie podpięta, strona działa pod adresem `https://<nazwa-organizacji>.github.io/<nazwa-repozytorium>/`.
-Wszystkie linki w plikach są względne, więc przeniesienie repozytorium do innego konta lub organizacji niczego nie psuje.
+## Adresy podstron (bez .html)
+
+Linki w menu i na stronach są bez końcówki: `highline.com.pl/kontakt`, `/kursy-jezykowe`, strona główna to `./`.
+GitHub Pages sam dobiera plik `kontakt.html`. Stare adresy z `.html` też działają, a `/jezyki` przenosi na `/kursy-jezykowe`.
+Nową podstronę `cos.html` linkuj jako `cos`. W podglądzie z dysku (file://) skrypt `js/wspolne.js` przy kliknięciu sam dopisuje `.html`.
 
 ## Zdjęcia – źródła
 
@@ -127,9 +128,9 @@ Nie używamy zdjęć z banku Wix – ich licencja obejmuje tylko strony stawiane
 - Linki w kolumnie „DOKUMENTY” w stopce zmieniasz w `js/ustawienia.js → dokumenty`.
 - `polityka-prywatnosci.html` to PROJEKT – do sprawdzenia przed publikacją. Stary adres `/polityka-prywatnosci/` przekierowuje na nową stronę.
 
-## Domena j6m.pl → strona Kursy językowe (jezyki.html)
+## Domena j6m.pl → strona Kursy językowe (kursy-jezykowe.html)
 
-Strona ma krótki adres `/j6m/` (plik `j6m/index.html`), który od razu przenosi do części „Program J6M” na stronie `jezyki.html`.
+Strona ma krótki adres `/j6m/` (plik `j6m/index.html`), który od razu przenosi do części „Program J6M” na stronie `kursy-jezykowe.html` (adres /kursy-jezykowe).
 Domenę j6m.pl przekierowujemy tam **dopiero po przepięciu highline.com.pl na nową stronę**:
 
 - w panelu kru.pl (tam są DNS-y j6m.pl) ustaw **przekierowanie WWW 301** dla `j6m.pl` i `www.j6m.pl` na `https://highline.com.pl/j6m/`,

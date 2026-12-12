@@ -110,7 +110,7 @@
   const kwHtml = (n) => esc(zl(n.kwotaMax)) + (n.naOs || n.kwotaNa === "pracownik" ? "<small>na pracownika</small>" : "");
   const idNaboru = (n) => "nabor-" + (String(n.woj || n.kategoria || "") + "-" + String(n.nazwa || "")).toLowerCase().replace(/ł/g, "l")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
-  const linkNaboru = (n) => `dotacje-na-szkolenia.html?woj=${encodeURIComponent(n.woj || "")}#${idNaboru(n)}`;
+  const linkNaboru = (n) => `dotacje-na-szkolenia?woj=${encodeURIComponent(n.woj || "")}#${idNaboru(n)}`;
   const naborItem = (n, i, l) => `
       <li class="lista-naborow__el">
         <a class="lista-naborow__link" href="${linkNaboru(n)}" data-pokaz-nabor="${esc(idNaboru(n))}" data-pokaz-woj="${esc(n.woj || "")}">
@@ -151,7 +151,7 @@
         ${pola}
         <div class="mapa__akcje">
           ${n.status !== "brak" ? `<a class="przycisk" href="#kalkulator" data-licz="${esc(n.woj)}">Oblicz dofinansowanie</a>` : ""}
-          <a class="przycisk przycisk--obrys" href="kontakt.html#formularz" data-temat="${n.status === "brak" ? "Powiadom mnie o naborze" : "Weryfikacja naboru"}: ${esc(n.woj)}" data-woj="${esc(n.woj)}">${n.status === "brak" ? "Daj znać o naborze" : "Sprawdźmy Twoją firmę"}</a>
+          <a class="przycisk przycisk--obrys" href="kontakt#formularz" data-temat="${n.status === "brak" ? "Powiadom mnie o naborze" : "Weryfikacja naboru"}: ${esc(n.woj)}" data-woj="${esc(n.woj)}">${n.status === "brak" ? "Daj znać o naborze" : "Sprawdźmy Twoją firmę"}</a>
         </div>
       </div>`;
   };
@@ -171,7 +171,7 @@
           ${naj ? `<div><strong>${tys(naj.kwotaMax)}</strong><span>najwyższa kwota – ${esc(naj.woj)}</span></div>` : ""}
         </div>
         ${wk.length ? `<p class="mapa__wkrotce"><span class="puls" aria-hidden="true"></span>Wkrótce startują: ${wk.map((n) => `<button type="button" class="link-woj" data-woj-wybierz="${esc(n.woj)}">${esc(n.woj)} (${esc(String(n.start).replace(/\s*\(.*\)\s*$/, ""))})</button>`).join(", ")}</p>` : ""}
-        ${ogp ? `<p class="drobny">Niezależnie od województwa: programy ogólnopolskie i branżowe (${ogp}) – KFS, kompetencje cyfrowe${br ? ", sektorowe, Akademia HR" : ""}. <a href="dotacje-na-szkolenia.html#nabory-krajowe">Zobacz listę →</a></p>` : ""}
+        ${ogp ? `<p class="drobny">Niezależnie od województwa: programy ogólnopolskie i branżowe (${ogp}) – KFS, kompetencje cyfrowe${br ? ", sektorowe, Akademia HR" : ""}. <a href="dotacje-na-szkolenia#nabory-krajowe">Zobacz listę →</a></p>` : ""}
       </div>`;
   };
 
@@ -228,7 +228,7 @@
       if (l) {
         const k = document.getElementById("kalkulator");
         if (k) { e.preventDefault(); wybierz(l.dataset.licz, "przycisk"); k.scrollIntoView({ behavior: ruch ? "smooth" : "auto", block: "start" }); }
-        else { try { sessionStorage.setItem("hl-kalk-woj", l.dataset.licz); } catch (_) {} l.setAttribute("href", "dotacje-na-szkolenia.html#kalkulator"); }
+        else { try { sessionStorage.setItem("hl-kalk-woj", l.dataset.licz); } catch (_) {} l.setAttribute("href", "dotacje-na-szkolenia#kalkulator"); }
       }
     });
     document.addEventListener("hl-woj", (e) => { if (e.detail.zrodlo === "kalkulator") zaznacz(e.detail.woj); });
@@ -309,8 +309,8 @@
         <p class="dymek__woj">${esc(woj)}</p>
         ${n.status === "brak"
           ? `<p class="dymek__opis">Teraz bez naboru – możemy dać znać, gdy ruszy.</p>
-             <a class="przycisk" href="kontakt.html#formularz" data-temat="Powiadom mnie o naborze: ${esc(woj)}" data-woj="${esc(woj)}">Daj mi znać</a>
-             <a class="dymek__link" href="dotacje-na-szkolenia.html?woj=${encodeURIComponent(woj)}#nabory-regionalne" data-pokaz-woj="${esc(woj)}">Programy w województwie →</a>`
+             <a class="przycisk" href="kontakt#formularz" data-temat="Powiadom mnie o naborze: ${esc(woj)}" data-woj="${esc(woj)}">Daj mi znać</a>
+             <a class="dymek__link" href="dotacje-na-szkolenia?woj=${encodeURIComponent(woj)}#nabory-regionalne" data-pokaz-woj="${esc(woj)}">Programy w województwie →</a>`
           : n.lista.length > 1
           ? `<p class="dymek__kwota">do ${kwHtml(n)}</p>
              <p class="lista-naborow__ile">${ileNab(n.lista.length)} w województwie:</p>
@@ -408,7 +408,7 @@
           <div class="kalk__pasek" aria-hidden="true"><span class="kalk__pasek-dof"></span></div>
           <p class="kalk__podpis" id="k-podpis">Wybierz województwo, żeby zobaczyć wynik.</p>
           <ul class="kalk__lista" id="k-lista"></ul>
-          <a class="przycisk" id="k-cta" href="kontakt.html#formularz" data-temat="Kalkulator dofinansowania">Sprawdźmy to razem</a>
+          <a class="przycisk" id="k-cta" href="kontakt#formularz" data-temat="Kalkulator dofinansowania">Sprawdźmy to razem</a>
         </div>
       </div>`;
 
@@ -466,7 +466,7 @@
         <li class="${p.pasuje ? "" : "kalk__nie"}">
           <span>${esc(p.nazwa)}<small>${p.pasuje ? (p.opisWlk ? esc(p.opisWlk) : `${esc(p.poziom)} · ${esc(p.kwota)}`) : "nie dla firmy tej wielkości"}</small></span>
           <strong>${p.pasuje ? zl(p.szac) : "–"}</strong>
-        </li>`).join("") + (br ? `<li class="kalk__branza"><span>+ ${br} programów branżowych i HR<small>zależą od branży firmy – sprawdzimy je w rozmowie</small></span><a href="dotacje-na-szkolenia.html#nabory-krajowe">lista →</a></li>` : "");
+        </li>`).join("") + (br ? `<li class="kalk__branza"><span>+ ${br} programów branżowych i HR<small>zależą od branży firmy – sprawdzimy je w rozmowie</small></span><a href="dotacje-na-szkolenia#nabory-krajowe">lista →</a></li>` : "");
       cta.dataset.temat = `Kalkulator: ${w}, ${ile} pracowników, budżet ${zl(budzet)}${naj ? `, szacunek ${zl(naj.szac)}` : ""}`;
       cta.dataset.woj = w;
       cta.dataset.prac = ile < 10 ? "Mniej niż 10" : ile < 50 ? "10–49" : ile < 250 ? "50–249" : "250 i więcej";

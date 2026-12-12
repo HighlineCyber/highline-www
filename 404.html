@@ -2,6 +2,8 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
+  <!-- Strona 404 bywa pokazywana pod dowolnym adresem (np. /kontakt/), więc na highline.com.pl pliki CSS/JS i linki liczymy od głównego katalogu -->
+  <script>if (/(^|\.)highline\.com\.pl$/.test(location.hostname)) document.write('<base href="/">');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nie znaleziono strony – Highline</title>
   <meta name="description" content="Tej strony nie ma. Sprawdź aktualne nabory na dofinansowanie szkoleń albo wróć na stronę główną.">
@@ -35,9 +37,9 @@
           <h1>Tej strony <em class="blysk">tu nie ma</em></h1>
           <p class="lead">Możliwe, że adres się zmienił albo zawiera literówkę. Najszybciej znajdziesz to, czego szukasz, tutaj:</p>
           <div class="hero__przyciski mt">
-            <a class="przycisk" href="index.html">Strona główna</a>
-            <a class="przycisk przycisk--obrys" href="dotacje-na-szkolenia.html#mapa">Aktualne nabory</a>
-            <a class="przycisk przycisk--obrys" href="kontakt.html#formularz">Kontakt</a>
+            <a class="przycisk" href="./">Strona główna</a>
+            <a class="przycisk przycisk--obrys" href="dotacje-na-szkolenia#mapa">Aktualne nabory</a>
+            <a class="przycisk przycisk--obrys" href="kontakt#formularz">Kontakt</a>
           </div>
         </div>
       </div>
@@ -46,7 +48,7 @@
 
   <footer class="stopka"></footer>
 
-  <script src="js/ustawienia.js?v=1548f0d2"></script>
-  <script src="js/wspolne.js?v=153975ac"></script>
+  <script src="js/ustawienia.js?v=286a91b3"></script>
+  <script src="js/wspolne.js?v=92025a4b"></script>
   </body>
 </html>

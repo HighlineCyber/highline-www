@@ -24,13 +24,13 @@ window.HIGHLINE = {
     obszar: "Działamy na terenie całej Polski",
     haslo: "ADAPT LEARN GROW",
     opis: "Dofinansowania na szkolenia dla firm na terenie całej Polski.",
-    politykaPrywatnosci: "polityka-prywatnosci.html",
+    politykaPrywatnosci: "polityka-prywatnosci",
   },
 
   /* --- Dokumenty w stopce (kolumna „DOKUMENTY”). Link może prowadzić do pliku w repo
      (np. "dokumenty/regulamin.pdf") albo na zewnątrz (Dropbox, Dysk Google). --- */
   dokumenty: [
-    { nazwa: "Polityka Prywatności", link: "polityka-prywatnosci.html" },
+    { nazwa: "Polityka Prywatności", link: "polityka-prywatnosci" },
     { nazwa: "Standardy Ochrony Małoletnich", link: "https://www.dropbox.com/scl/fi/makwpax2uttlofsvilpvp/STANDARDY-OCHRONY-MA-OLETNICH-SZKO-Y-J-ZYKOWEJ-HIGHLINE.docx?rlkey=qojn9vtlxkroo9k95orud64yv&st=h0q4myvn&dl=0" },
     { nazwa: "Regulamin Świadczenia Usług Edukacyjnych", link: "https://www.dropbox.com/scl/fi/fe718pac3i04lqdxhl31c/Regulamin-wiadczenia-us-ug-edukacyjnych-Highline-1.24.pdf?rlkey=pbn5yhun6cy2k9pv1b3m8crlr&st=6fz9x3r0&dl=0" },
     { nazwa: "Regulamin Usług Zdalnych", link: "https://www.dropbox.com/scl/fi/rl6bce7aqtckip81frf2j/Regulamin-us-ug-zdalnych-Highline.pdf?rlkey=tbyr0i8acs4l1dsyfxp9ogjx5&st=3lcgsrf9&dl=0" },
@@ -85,14 +85,14 @@ window.HIGHLINE = {
 
   /* --- Menu --- */
   menu: [
-    { nazwa: "Home", plik: "index.html" },
-    { nazwa: "O nas", plik: "o-nas.html" },
-    { nazwa: "Dotacje na szkolenia", plik: "dotacje-na-szkolenia.html" },
-    { nazwa: "Szkolenia", plik: "szkolenia.html" },
-    { nazwa: "Dotacje inwestycyjne", plik: "dotacje-inwestycyjne.html" },
-    { nazwa: "FAQ", plik: "faq.html" },
-    { nazwa: "Kontakt", plik: "kontakt.html" },
-    { nazwa: "Kursy językowe", plik: "jezyki.html", wyroznij: true },  // osobna działalność (szkoła językowa J6M i tłumaczenia) – wyróżniony przycisk na prawo od „Wypełnij formularz”
+    { nazwa: "Home", plik: "./" },
+    { nazwa: "O nas", plik: "o-nas" },
+    { nazwa: "Dotacje na szkolenia", plik: "dotacje-na-szkolenia" },
+    { nazwa: "Szkolenia", plik: "szkolenia" },
+    { nazwa: "Dotacje inwestycyjne", plik: "dotacje-inwestycyjne" },
+    { nazwa: "FAQ", plik: "faq" },
+    { nazwa: "Kontakt", plik: "kontakt" },
+    { nazwa: "Kursy językowe", plik: "kursy-jezykowe", wyroznij: true },  // osobna działalność (szkoła językowa J6M i tłumaczenia) – wyróżniony przycisk na prawo od „Wypełnij formularz”
   ],
 
   /* --- Partnerzy (logo: plik w folderze img/, pusty = sama nazwa)

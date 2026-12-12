@@ -156,7 +156,7 @@ const DOTACJE_INWESTYCYJNE = [
         ${pasekPoziomu(n.poziom)}
         ${etykietyDla(n.dla)}
         ${szczegolyNaboru(n)}
-        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Powiadom mnie o starcie naboru: ${esc(tytul)}${n.nazwa ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Powiadom mnie o starcie <span aria-hidden="true">→</span></a>
+        <a class="nabor__cta" href="kontakt#formularz" data-temat="Powiadom mnie o starcie naboru: ${esc(tytul)}${n.nazwa ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Powiadom mnie o starcie <span aria-hidden="true">→</span></a>
       </article>`;
   };
   const karta = (tytul, n, woj, klasa = "") => {
@@ -169,7 +169,7 @@ const DOTACJE_INWESTYCYJNE = [
         ${(() => { const z = woj && NABORY_REGIONALNE.find((x) => x.woj === woj && nadchodzacy(x));
           return z ? `<a class="nabor__zapowiedz" href="#sekcja-nadchodzace"><strong>Nabór już zapowiedziany</strong>${dataStartu(z.start) ? "start " : ""}${esc(z.start)} – zobacz w „Nadchodzących” ↓</a>`
                    : `<p class="nabor__brak-tekst">Teraz nie ma otwartego naboru. Zostaw kontakt – damy znać, gdy ruszy.</p>`; })()}
-        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Powiadom mnie o naborze: ${esc(tytul)}" data-woj="${esc(woj || "")}">Daj znać, gdy ruszy nabór <span aria-hidden="true">→</span></a>
+        <a class="nabor__cta" href="kontakt#formularz" data-temat="Powiadom mnie o naborze: ${esc(tytul)}" data-woj="${esc(woj || "")}">Daj znać, gdy ruszy nabór <span aria-hidden="true">→</span></a>
       </article>`;
     const start = `<span class="znacznik znacznik--trwa">Nabór trwa</span>`;
     return `
@@ -180,7 +180,7 @@ const DOTACJE_INWESTYCYJNE = [
         ${etykietyDla(n.dla)}
         ${n.termin && !szczegolyNaboru(n) ? `<p class="nabor__termin">Termin: ${esc(n.termin)}</p>` : ""}
         ${szczegolyNaboru(n)}
-        <a class="nabor__cta" href="kontakt.html#formularz" data-temat="Weryfikacja naboru: ${esc(tytul)}${n.nazwa && woj ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Sprawdźmy, czy Twoja firma się kwalifikuje <span aria-hidden="true">→</span></a>
+        <a class="nabor__cta" href="kontakt#formularz" data-temat="Weryfikacja naboru: ${esc(tytul)}${n.nazwa && woj ? ` – ${esc(n.nazwa)}` : ""}" data-woj="${esc(woj || "")}">Sprawdźmy, czy Twoja firma się kwalifikuje <span aria-hidden="true">→</span></a>
       </article>`;
   };
 
@@ -202,7 +202,7 @@ const DOTACJE_INWESTYCYJNE = [
         </summary>
         <div class="program__tresc">
           ${tresc || `<p class="drobny">Szczegóły podamy w rozmowie.</p>`}
-          <a class="nabor__cta" href="kontakt.html#formularz" data-temat="${brakNaboru(n) ? "Powiadom mnie o naborze" : "Weryfikacja naboru"}: ${esc(n.nazwa || n.woj)}" data-woj="${esc(n.woj || "")}">${brakNaboru(n) ? "Daj znać, gdy ruszy" : "Sprawdźmy, czy Twoja firma się kwalifikuje"} <span aria-hidden="true">→</span></a>
+          <a class="nabor__cta" href="kontakt#formularz" data-temat="${brakNaboru(n) ? "Powiadom mnie o naborze" : "Weryfikacja naboru"}: ${esc(n.nazwa || n.woj)}" data-woj="${esc(n.woj || "")}">${brakNaboru(n) ? "Daj znać, gdy ruszy" : "Sprawdźmy, czy Twoja firma się kwalifikuje"} <span aria-hidden="true">→</span></a>
         </div>
       </details>`;
   };
@@ -430,7 +430,7 @@ const DOTACJE_INWESTYCYJNE = [
         ${d.etykieta ? `<span class="etykieta">${esc(d.etykieta)}</span>` : ""}
         <h2>${esc(d.nazwa)}</h2>
         <p class="lead">${esc(d.opis)}</p>
-        <a class="przycisk" href="kontakt.html#formularz" data-temat="Dotacje inwestycyjne: ${esc(d.nazwa)}">Skontaktuj się z nami</a>
+        <a class="przycisk" href="kontakt#formularz" data-temat="Dotacje inwestycyjne: ${esc(d.nazwa)}">Skontaktuj się z nami</a>
       </div>
       <dl class="nabor">${Object.entries(d.szczegoly || {}).map(([k, v]) => pole(k, v)).join("")}</dl>
     </article>`).join("");

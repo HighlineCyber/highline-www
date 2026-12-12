@@ -9,7 +9,18 @@
 {
   const U = window.HIGHLINE;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
-  const biezacy = (location.pathname.split("/").pop() || "index.html");
+  /* Adresy podstron są bez końcówki .html (highline.com.pl/kontakt). „czysta” sprowadza adres do takiej postaci. */
+  const czysta = (p) => String(p || "").replace(/^\.\//, "").replace(/\.html$/, "").replace(/^index$/, "");
+  const biezacy = czysta(location.pathname.split("/").pop());
+  /* Podgląd z dysku (file://) albo w Claude: tam adresy bez .html nie działają, więc przy kliknięciu dopisujemy końcówkę.
+     Na prawdziwej stronie (highline.com.pl, *.github.io) linki zostają bez zmian. */
+  const lokalnie = location.protocol === "file:" || !/(^|\.)highline\.com\.pl$|\.github\.io$/.test(location.hostname);
+  if (lokalnie) document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    const m = a && a.getAttribute("href").match(/^((?:\.\.\/)*)(\.\/)?([a-z0-9-]*)([?#].*)?$/i);
+    if (!m || (!m[1] && !m[2] && !m[3])) return;
+    a.setAttribute("href", m[1] + (m[3] || "index") + ".html" + (m[4] || ""));
+  }, true);
   const inicjaly = (imie) => imie.split(" ").map((c) => c[0]).join("").slice(0, 2);
   const ruch = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.HL_ESC = esc;
@@ -41,8 +52,8 @@
   const flaga = (k) => flagi[k] ? `<span class="flaga"><svg viewBox="0 0 30 20" aria-hidden="true">${flagi[k][1]}</svg>${flagi[k][0]}</span>` : "";
 
   const logo = () => U.firma.logo
-    ? `<a class="logo" href="index.html" aria-label="Highline – strona główna"><img src="${esc(U.firma.logo)}" alt="Highline"></a>`
-    : `<a class="logo" href="index.html" aria-label="Highline – strona główna"><span class="logo__nazwa">HIGHLINE</span><span class="logo__pod">DOTACJE &amp; SZKOLENIA</span></a>`;
+    ? `<a class="logo" href="./" aria-label="Highline – strona główna"><img src="${esc(U.firma.logo)}" alt="Highline"></a>`
+    : `<a class="logo" href="./" aria-label="Highline – strona główna"><span class="logo__nazwa">HIGHLINE</span><span class="logo__pod">DOTACJE &amp; SZKOLENIA</span></a>`;
 
   const strzalki = (etykieta) => `<div class="slider__nawigacja"><div class="slider__kropki" role="tablist" aria-label="${esc(etykieta)}"></div>
     <div class="strzalki"><button type="button" data-kier="-1" aria-label="Poprzedni">←</button><button type="button" data-kier="1" aria-label="Następny">→</button></div></div>`;
@@ -58,11 +69,11 @@
         ${logo()}
         <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
         <nav class="menu" id="menu" aria-label="Główne menu">
-          ${U.menu.map((m, i) => `<a href="${esc(m.plik)}"${m.plik === biezacy ? ' aria-current="page"' : ""}${m.wyroznij ? ' class="menu__wyr"' : ""}><i class="menu__nr" aria-hidden="true">${String(i + 1).padStart(2, "0")}</i>${m.wyroznij ? globus : ""}<span class="menu__tekst"><span class="menu__a">${esc(m.nazwa)}</span><span class="menu__b" aria-hidden="true">${esc(m.nazwa)}</span></span></a>`).join("")}
-          <a class="przycisk" href="kontakt.html#formularz">Wypełnij formularz</a>
+          ${U.menu.map((m, i) => `<a href="${esc(m.plik)}"${czysta(m.plik) === biezacy ? ' aria-current="page"' : ""}${m.wyroznij ? ' class="menu__wyr"' : ""}><i class="menu__nr" aria-hidden="true">${String(i + 1).padStart(2, "0")}</i>${m.wyroznij ? globus : ""}<span class="menu__tekst"><span class="menu__a">${esc(m.nazwa)}</span><span class="menu__b" aria-hidden="true">${esc(m.nazwa)}</span></span></a>`).join("")}
+          <a class="przycisk" href="kontakt#formularz">Wypełnij formularz</a>
         </nav>
-        <a class="przycisk naglowek__cta" href="kontakt.html#formularz"><span class="cta__dlugi">Wypełnij formularz</span><span class="cta__krotki">Formularz</span><b aria-hidden="true">→</b></a>
-        ${wyr.map((m) => `<a class="naglowek__dzial" href="${esc(m.plik)}"${m.plik === biezacy ? ' aria-current="page"' : ""}>${globus}<span>${esc(m.nazwa)}</span><span class="menu__kod" aria-hidden="true"><span>EN</span></span></a>`).join("")}
+        <a class="przycisk naglowek__cta" href="kontakt#formularz"><span class="cta__dlugi">Wypełnij formularz</span><span class="cta__krotki">Formularz</span><b aria-hidden="true">→</b></a>
+        ${wyr.map((m) => `<a class="naglowek__dzial" href="${esc(m.plik)}"${czysta(m.plik) === biezacy ? ' aria-current="page"' : ""}>${globus}<span>${esc(m.nazwa)}</span><span class="menu__kod" aria-hidden="true"><span>EN</span></span></a>`).join("")}
         <span class="naglowek__postep" aria-hidden="true"></span>
       </div>`;
     },
@@ -147,7 +158,7 @@
         : k.tematy.length ? esc(k.tematy.slice(0, 2).join(" · ")) + (k.tematy.length > 2 ? ` <i>+${k.tematy.length - 2}</i>` : "")
         : "Program szyty na miarę Twojego zespołu";
       return `
-      <li><a class="spis__wiersz" href="szkolenia.html#${esc(k.id)}">
+      <li><a class="spis__wiersz" href="szkolenia#${esc(k.id)}">
         <span class="spis__nr">${String(i + 1).padStart(2, "0")}</span>
         <span class="spis__tresc"><strong>${esc(k.nazwa)}</strong><span>${podglad}</span></span>
         <span class="spis__strzalka" aria-hidden="true">→</span></a></li>`; }).join("")}</ol>`,
@@ -163,7 +174,7 @@
           ${k.tematy.length
             ? `<ul class="tematy">${k.tematy.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
             : `<p>Program szkolenia przygotujemy pod potrzeby i poziom Twojego zespołu.</p>`}
-          <a class="przycisk" href="kontakt.html#formularz" data-temat="Szkolenia – ${esc(k.nazwa)}">Zapytaj o szkolenia: ${esc(k.nazwa)}</a>
+          <a class="przycisk" href="kontakt#formularz" data-temat="Szkolenia – ${esc(k.nazwa)}">Zapytaj o szkolenia: ${esc(k.nazwa)}</a>
         </div>
       </details>`).join("")}</div>`,
 
@@ -461,7 +472,7 @@
       const btn = form.querySelector("button[type=submit]");
       /* skąd przyszło zgłoszenie – w arkuszu trafia do osobnej zakładki (Dotacje / Kursy językowe) */
       d.formularz = JZ ? "Kursy językowe" : "Dotacje";
-      d.strona = location.pathname.split("/").pop() || "index.html";
+      d.strona = biezacy || "strona główna";
 
       if (U.formularzAdres) {
         btn.disabled = true; kom.textContent = "Wysyłanie…";

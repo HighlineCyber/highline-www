@@ -38,8 +38,10 @@ async def main():
                             continue
                         plik, _, kotw = h.partition("#"); plik=plik.split("?")[0]
                         sciezka=os.path.normpath(os.path.join(ROOT, os.path.dirname(s), unquote(plik)))
+                        # adresy bez .html (np. "kontakt", "./") – jak na GitHub Pages: plik, plik.html albo katalog/index.html
+                        if plik and not os.path.isfile(sciezka): sciezka = sciezka+".html" if os.path.isfile(sciezka+".html") else os.path.join(sciezka,"index.html")
                         if plik and not os.path.exists(sciezka): problemy.append(f"{s}: brak pliku {h}")
-                        elif kotw and plik.endswith(".html") and not kotw.startswith("nabor-"):
+                        elif kotw and sciezka.endswith(".html") and not kotw.startswith("nabor-"):
                             txt=open(sciezka).read()
                             if f'id="{kotw}"' not in txt: problemy.append(f"{s}: kotwica {h} (id ustawiane skryptem?)")
                 await pg.close()

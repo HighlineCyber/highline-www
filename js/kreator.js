@@ -96,7 +96,7 @@
       tyl.innerHTML = `
         ${tresc}
         <div class="kreator__nawig">
-          <a class="przycisk" href="kontakt.html#formularz" data-temat="${esc(temat)}" data-woj="${esc(stan.woj)}" data-prac="${esc(p.id === "1-9" ? "Mniej niż 10" : p.nazwa)}" data-szukam="Dotacje na szkolenia${wybraneSz.length ? "|Szkolenia" : ""}">Wyślij mi analizę</a>
+          <a class="przycisk" href="kontakt#formularz" data-temat="${esc(temat)}" data-woj="${esc(stan.woj)}" data-prac="${esc(p.id === "1-9" ? "Mniej niż 10" : p.nazwa)}" data-szukam="Dotacje na szkolenia${wybraneSz.length ? "|Szkolenia" : ""}">Wyślij mi analizę</a>
           <button type="button" class="przycisk przycisk--obrys przycisk--jasny" data-od-nowa>Zacznij od nowa</button>
         </div>
         <p class="kreator__uwaga">Wynik orientacyjny na podstawie aktualnych naborów. Ostateczne warunki zależą od regulaminu naboru.</p>`;
