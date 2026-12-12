@@ -55,27 +55,35 @@
     });
   };
   /* uruchamia dopasowanie teraz, po zmianie klas (zaznaczenie, zachęta) i po zmianie rozmiaru okna */
-  /* Złota ramka województwa pod kursorem – rysowana jako osobna linia NA SAMYM WIERZCHU mapy.
-     (W SVG nie ma warstw: bez tego białe granice sąsiadów narysowanych później przykrywały część złotej ramki,
-     więc raz było widać całą, a raz tylko kawałek.) Ramka rusza się razem z województwem (ta sama animacja). */
-  const ramkaNaWierzchu = (svg) => {
-    const pierwszy = svg.querySelector(".woj"); if (!pierwszy) return;
-    const rodzic = pierwszy.parentNode;
-    const ramka = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    ramka.setAttribute("class", "woj-ramka"); ramka.setAttribute("aria-hidden", "true");
-    let aktualne = null;
-    const pokazRamke = (g) => {
-      if (g === aktualne) return;
-      aktualne = g; ramka.classList.remove("widoczna");
+  /* „Wycinanka z papieru” (wybrana 12.12.2026): województwo pod kursorem, wybrane albo pokazywane w nagłówku
+     unosi się nad mapą z cieniem, a w jego miejscu zostaje ciemne zagłębienie.
+     Uniesione województwo to kopia (<use>) rysowana NA SAMYM WIERZCHU – razem z napisami, więc nic go nie przykrywa
+     (w SVG nie ma warstw; bez tego granice sąsiadów zasłaniały część kształtu).
+     Priorytet: województwo pod kursorem, a gdy kursora nie ma – województwo wybrane / pokazywane. */
+  const warstwaUniesienia = (svg) => {
+    const pierwszy = svg.querySelector(".woj"); if (!pierwszy) return { staly: () => {} };
+    const rodzic = pierwszy.parentNode, NS = "http://www.w3.org/2000/svg";
+    const dolek = document.createElementNS(NS, "path"), kopia = document.createElementNS(NS, "use");
+    dolek.setAttribute("class", "woj-dolek"); kopia.setAttribute("class", "woj-kopia");
+    dolek.setAttribute("aria-hidden", "true"); kopia.setAttribute("aria-hidden", "true");
+    let pod = null, staly = null, pokazane = null;
+    const rysuj = () => {
+      const g = pod || staly;
+      rodzic.append(dolek, kopia); // zawsze na samym końcu = na wierzchu
+      if (g === pokazane) return;
+      pokazane = g; kopia.classList.remove("on"); dolek.classList.remove("on");
       if (!g) return;
-      ramka.setAttribute("d", g.querySelector("path").getAttribute("d"));
-      rodzic.appendChild(ramka); void ramka.getBoundingClientRect();
-      ramka.classList.add("widoczna");
+      if (!g.id) g.id = "woj-" + Math.random().toString(36).slice(2, 9);
+      kopia.setAttribute("href", "#" + g.id);
+      dolek.setAttribute("d", g.querySelector("path").getAttribute("d"));
+      void kopia.getBoundingClientRect();
+      kopia.classList.add("on"); dolek.classList.add("on");
     };
-    svg.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") pokazRamke(e.target.closest(".woj")); });
-    svg.addEventListener("pointerleave", () => pokazRamke(null));
-    svg.addEventListener("focusin", (e) => pokazRamke(e.target.closest(".woj")));
-    svg.addEventListener("focusout", () => pokazRamke(null));
+    svg.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse") return; pod = e.target.closest(".woj"); rysuj(); });
+    svg.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; pod = null; rysuj(); });
+    svg.addEventListener("focusin", (e) => { pod = e.target.closest(".woj"); rysuj(); });
+    svg.addEventListener("focusout", () => { pod = null; rysuj(); });
+    return { staly: (g) => { staly = g || null; rysuj(); } };
   };
   const pilnujEtykiet = (svg) => {
     let czeka = false;
@@ -229,12 +237,12 @@
       </div>`;
 
     const svg = el.querySelector("svg"), panel = el.querySelector(".mapa__panel");
-    pilnujEtykiet(svg); ramkaNaWierzchu(svg);
+    pilnujEtykiet(svg); const warstwa = warstwaUniesienia(svg);
     const zaznacz = (woj) => {
       svg.querySelectorAll(".woj").forEach((g) => g.classList.toggle("woj--wybrane", g.dataset.woj === woj));
       svg.classList.toggle("ma-wybor", !!woj);
       const g = svg.querySelector(`.woj[data-woj="${CSS.escape(woj || "")}"]`);
-      if (g) g.parentNode.appendChild(g); // na wierzch, żeby obrys był cały
+      warstwa.staly(g); // wybrane województwo zostaje uniesione
       panel.innerHTML = woj ? kartaWoj(poWoj[woj]) : podsumowanie();
       panel.classList.remove("mapa__panel--wejscie"); void panel.offsetWidth; panel.classList.add("mapa__panel--wejscie");
     };
@@ -291,7 +299,7 @@
         </div>
       </div>`;
     const box = el.querySelector(".mapa-hero"), svg = box.querySelector(".mapa-hero__plotno svg"), dymek = box.querySelector(".dymek"), polska = svg.querySelector(".mapa-hero__polska");
-    pilnujEtykiet(svg); ramkaNaWierzchu(svg);
+    pilnujEtykiet(svg); const warstwa = warstwaUniesienia(svg);
     let interakcja = false;
     /* Dymek nie może wyjść poza widoczną część hero (hero ucina nadmiar, a u góry jest przyklejony nagłówek).
        Wybieramy stronę (nad / pod województwem) z większą ilością miejsca i w razie potrzeby skracamy przewijaną listę. */
@@ -321,7 +329,7 @@
       interakcja = true; box.classList.add("aktywna");
       svg.querySelectorAll(".woj").forEach((g) => g.classList.toggle("woj--wybrane", g.dataset.woj === woj));
       svg.classList.add("ma-wybor");
-      const g = polska.querySelector(`.woj[data-woj="${CSS.escape(woj)}"]`); if (g) polska.appendChild(g);
+      warstwa.staly(polska.querySelector(`.woj[data-woj="${CSS.escape(woj)}"]`));
       const n = poWoj[woj], k = M.woj[woj], x = (k.x - vb[0]) / vb[2] * 100, y = (k.y - vb[1]) / vb[3] * 100;
       const badge = n.status === "brak" ? '<span class="znacznik znacznik--brak">Brak naboru</span>'
         : n.status === "wkrotce" ? `<span class="znacznik znacznik--wkrotce">Startuje ${esc(n.start)}</span>` : '<span class="znacznik znacznik--trwa">Nabór trwa</span>';
@@ -349,7 +357,7 @@
       dymek.classList.remove("wejscie"); void dymek.offsetWidth; dymek.classList.add("wejscie");
       wybierz(woj, "mapa");
     };
-    const zamknij = () => { dymek.hidden = true; svg.classList.remove("ma-wybor"); svg.querySelectorAll(".woj--wybrane").forEach((g) => g.classList.remove("woj--wybrane")); box.classList.remove("aktywna"); wznow(); };
+    const zamknij = () => { dymek.hidden = true; svg.classList.remove("ma-wybor"); svg.querySelectorAll(".woj--wybrane").forEach((g) => g.classList.remove("woj--wybrane")); warstwa.staly(null); box.classList.remove("aktywna"); wznow(); };
     svg.addEventListener("click", (e) => { const g = e.target.closest(".woj"); if (g) pokaz(g.dataset.woj); });
     svg.addEventListener("keydown", (e) => { const g = e.target.closest(".woj"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pokaz(g.dataset.woj); } });
     dymek.addEventListener("click", (e) => {
@@ -376,7 +384,9 @@
       requestAnimationFrame(krok);
     };
     const wyczysc = () => {
-      polska.querySelectorAll(".woj--zacheta").forEach((g) => g.classList.remove("woj--zacheta"));
+      const byla = polska.querySelectorAll(".woj--zacheta");
+      byla.forEach((g) => g.classList.remove("woj--zacheta"));
+      if (byla.length && !polska.querySelector(".woj--wybrane")) warstwa.staly(null);
       fala.remove(); teraz.hidden = true; biezacy = null;
     };
     const pokazNastepne = () => {
@@ -384,7 +394,7 @@
       if (recznie || !aktywne.length || !dymek.hidden) return;
       const g = aktywne[i++ % aktywne.length], woj = g.dataset.woj, k = M.woj[woj], n = poWoj[woj];
       biezacy = woj;
-      g.classList.add("woj--zacheta"); polska.appendChild(g);
+      g.classList.add("woj--zacheta"); warstwa.staly(g);
       klip.setAttribute("d", k.d);
       fala.innerHTML = [0, 1, 2].map((j) => `<circle cx="${k.x}" cy="${k.y}" r="160" style="animation-delay:${j * 0.55}s"/>`).join("");
       polska.appendChild(fala);

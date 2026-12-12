@@ -494,12 +494,8 @@ select, input, textarea {
 .woj--wkrotce path, i.woj--wkrotce { fill: #F0DDA4; background: #F0DDA4; }
 .woj.woj--wkrotce .woj__kwota { fill: #7A5D17; }
 .woj.woj--wkrotce .woj__ile--wkrotce { fill: #9A7522; font-weight: 700; letter-spacing: .04em; }
-.woj:hover path, .woj:focus-visible path { transform: translateY(-4px) scale(1.03); filter: url(#cien-woj); stroke: var(--zloto); stroke-width: 2.5; }
-.woj-ramka { fill: none; stroke: var(--zloto); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform .3s cubic-bezier(.2,.7,.2,1), opacity .15s; }
-.woj-ramka.widoczna { opacity: 1; transform: translateY(-4px) scale(1.03); } /* ta sama zmiana co .woj:hover path – ramka leży dokładnie na województwie */
 .ma-wybor .woj:not(.woj--wybrane) path { filter: grayscale(.55) brightness(1.1); }
 .ma-wybor .woj:not(.woj--wybrane) .woj__kwota, .ma-wybor .woj:not(.woj--wybrane) .woj__ile { opacity: .5; }
-.woj--wybrane path { stroke: var(--zloto); stroke-width: 3; transform: translateY(-5px) scale(1.04); filter: url(#cien-woj); }
 .woj__puls { fill: var(--zloto); stroke: var(--bialy); stroke-width: 2; }
 @media (prefers-reduced-motion: no-preference) { .woj__puls { animation: puls 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; } }
 @keyframes puls { 0% { opacity: 1; transform: scale(1); } 70% { opacity: .5; transform: scale(2.2); } 100% { opacity: 0; transform: scale(2.6); } }
@@ -610,7 +606,6 @@ select, input, textarea {
 @media (prefers-reduced-motion: no-preference) { .mapa-hero__raczka { animation: stuk 1.6s ease-in-out infinite; } }
 @keyframes stuk { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px) rotate(-8deg); } 60% { transform: translateY(1px) scale(.92); } }
 .mapa-hero.aktywna .mapa-hero__zacheta { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
-.woj--zacheta path { stroke: var(--zloto); stroke-width: 2.5; transform: translateY(-3px) scale(1.025); filter: url(#cien-woj); }
 @media (max-width: 1240px) { .mapa-hero { width: calc(100% + 56px); margin: 0 -36px 0 -20px; } }
 @media (max-width: 1040px) { .mapa-hero { width: 100%; margin: 0; } }
 @media (max-width: 900px) { .hero__media--mapa { margin-top: 8px; } .mapa-hero { margin: 0 auto; width: min(100%, 600px); } }
@@ -723,7 +718,6 @@ select, input, textarea {
 /* Fala w podświetlonym województwie */
 .fala-woj circle { fill: none; stroke: rgba(241,223,168,.95); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: fala-woj 1.8s cubic-bezier(.2,.6,.3,1) infinite; opacity: 0; }
 @keyframes fala-woj { 0% { transform: scale(.05); opacity: .95; } 100% { transform: scale(1); opacity: 0; } }
-.mapa-hero .woj--zacheta path { stroke: var(--zloto); stroke-width: 3; transform: translateY(-6px) scale(1.04); filter: url(#cien-woj); transition: transform .5s cubic-bezier(.2,.8,.2,1.1), stroke .3s; }
 .mapa-hero .woj--zacheta .woj__kwota { font-size: 19px; }
 
 /* Karta "Teraz na mapie" – przy podświetlonym województwie */
@@ -1887,3 +1881,12 @@ select, .pole--p select, .pole--p select:hover, .pole--p select:focus, .kalk sel
 .kalk select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .pole--p select { min-height: 58px; line-height: 1.4; }
 select::-ms-expand { display: none; }
+
+/* Mapa – „wycinanka z papieru” (12.12.2026): uniesiona kopia województwa + ciemne zagłębienie w jego miejscu.
+   Kopię i zagłębienie dokłada js/mapa.js (warstwaUniesienia) – zawsze na wierzchu mapy, razem z napisami. */
+.woj-kopia { pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center;
+  transition: transform .38s cubic-bezier(.2,.75,.25,1.1), opacity .2s, filter .38s; }
+.woj-kopia.on { opacity: 1; transform: translateY(-9px) scale(1.035); filter: drop-shadow(0 14px 10px rgba(13,20,10,.45)); }
+.woj-dolek { fill: #16210f; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.woj-dolek.on { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .woj-kopia.on { transform: none; } }
