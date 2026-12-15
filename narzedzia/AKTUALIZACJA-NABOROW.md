@@ -28,8 +28,10 @@ automatycznym, bez człowieka na bieżąco – dlatego przy każdej wątpliwośc
      (`grep -niE "@|sharepoint|mail do klienta|ankieta|leady|\+48|[0-9]{3}[ -][0-9]{3}[ -][0-9]{3}" js/nabory-dane.js`);
    - kwoty wyglądają nierealnie (np. ponad 10 000 000 zł na firmę albo 0 zł przy naborze, który trwa).
 5. **Wygląd:** `python3 narzedzia/wersje.py`, potem testy (wymagają `pip install playwright` i Chrome/Chromium):
-   - `python3 narzedzia/test_nachodzenie.py` – napisy na mapie nie nachodzą na siebie, sylwetki województw nie zasłaniają tekstu,
-     dymek mapy mieści się na ekranie (9 szerokości ekranu);
+   - `python3 narzedzia/test_nachodzenie.py` – na 9 szerokościach ekranu: napisy na obu mapach nie nachodzą na siebie,
+     na każdej karcie naboru (regionalne, nadchodzące – także ukryte pod „Pokaż wszystkie”, ogólnopolskie) nic nie wystaje,
+     sylwetki województw nie zasłaniają tekstu, dymek mapy mieści się na ekranie, a w kalkulatorze nazwy programów
+     i kwoty mieszczą się w karcie dla każdego województwa;
    - `python3 narzedzia/test_audyt.py` – brak błędów JS i elementów wychodzących poza ekran na wszystkich stronach.
    Jeśli któryś test zgłasza problem → **STOP i zgłoś** (z wynikiem testu). Jeśli testów nie da się uruchomić
    (brak przeglądarki) → nie publikuj automatycznie; przygotuj zmianę i zgłoś, że wymaga sprawdzenia przez człowieka.

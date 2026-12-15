@@ -3,7 +3,8 @@
 """Pilnuje, żeby nic na siebie nie nachodziło:
    1) sylwetka województwa na kartach naborów vs odznaka / tytuł / nazwa,
    2) napisy na mapach (kwoty i liczby naborów różnych województw),
-   3) dymek mapy na stronie głównej mieści się w widocznej części hero."""
+   3) dymek mapy na stronie głównej mieści się w widocznej części hero,
+   4) kalkulator: dla każdego województwa i różnej liczby pracowników nazwy programów i kwoty mieszczą się w karcie wyniku."""
 import asyncio, sys
 from playwright.async_api import async_playwright
 import pathlib
@@ -44,6 +45,16 @@ async def main():
               document.querySelectorAll('.karta.nabor, .program').forEach(k=>{ const kr=k.getBoundingClientRect(); if(!kr.width) return;
                 k.querySelectorAll('.wielkosci strong, .wielkosci span, .nabor__info dd, .nabor__cta').forEach(e=>{ const r=e.getBoundingClientRect();
                   if(r.width && (r.right > kr.right + 1 || e.scrollWidth > e.clientWidth + 2)) zle.push('wystaje: '+(k.querySelector('h3,strong')||{}).textContent?.slice(0,25)+' / '+e.textContent.trim().slice(0,20)); }); });
+              return [...new Set(zle)].slice(0,6); }""")
+            # 4) kalkulator – każde województwo × kilka wielkości firmy: nic nie wychodzi poza kartę wyniku
+            zle += await pg.evaluate("""async () => { const k=document.querySelector('.kalk'); if(!k) return ['brak kalkulatora'];
+              const s=k.querySelector('select'), r=k.querySelector('input[type=range]'), w=k.querySelector('.kalk__wynik'), zle=[];
+              const ustaw=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
+              for (const o of [...s.options].filter(o=>o.value)) for (const n of [5, 60, 225, 400]) {
+                ustaw(s, o.value); ustaw(r, n); await new Promise(z=>requestAnimationFrame(()=>requestAnimationFrame(z)));
+                const wr=w.getBoundingClientRect();
+                w.querySelectorAll('.kalk__lista li, .kalk__lista li > *, .kalk__kwota').forEach(e=>{ const b=e.getBoundingClientRect();
+                  if(b.width && (b.right > wr.right + 1 || b.left < wr.left - 1 || e.scrollWidth > e.clientWidth + 2)) zle.push('kalkulator '+o.value+' / '+n+' os.: wystaje „'+e.textContent.trim().slice(0,30)+'”'); }); }
               return [...new Set(zle)].slice(0,6); }""")
             await pg.goto(U + "index.html"); await pg.wait_for_timeout(700)
             zle += await pg.evaluate(NAPISY)
