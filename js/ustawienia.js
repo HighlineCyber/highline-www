@@ -83,6 +83,13 @@ window.HIGHLINE = {
      Pusty = formularz otworzy program pocztowy z gotową wiadomością. */
   formularzAdres: "https://script.google.com/macros/s/AKfycbzOIf3hDFWDJ3jeex8wXG1nzIDiAbzGn8N0cTm_ylJl8tFm4kh6pQAPDilji7ZtzRE/exec",
 
+  /* --- Motyw sezonowy (święta, promocja, wydarzenie) ---
+     Motyw to NAKŁADKA w osobnych plikach: css/motywy/NAZWA.css (wygląd) i opcjonalnie js/motywy/NAZWA.js (np. padający śnieg).
+     Włącza się sam od dnia "od" do dnia "do" włącznie (format RRRR-MM-DD), na wszystkich podstronach.
+     Przykład:  motyw: { nazwa: "swieta", od: "2026-12-10", do: "2027-01-06", skrypt: true },
+     Brak motywu = null. Usunięcie motywu: wpisz tu null i usuń jego pliki z css/motywy/ i js/motywy/. */
+  motyw: null,
+
   /* --- Menu --- */
   menu: [
     { nazwa: "Home", plik: "./" },

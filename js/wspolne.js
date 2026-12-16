@@ -8,6 +8,17 @@
 */
 {
   const U = window.HIGHLINE;
+  /* Motyw sezonowy z ustawień (js/ustawienia.js → motyw): dokłada osobny plik CSS (i ewentualnie JS) tylko w podanych dniach.
+     Nic w zwykłych plikach strony się nie zmienia – wyłączenie motywu = motyw: null. */
+  {
+    const M = U.motyw, d = new Date();
+    const dzis = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (M && /^[a-z0-9-]+$/.test(M.nazwa || "") && (!M.od || dzis >= M.od) && (!M.do || dzis <= M.do)) {
+      document.documentElement.dataset.motyw = M.nazwa;
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = `css/motywy/${M.nazwa}.css`; document.head.appendChild(css);
+      if (M.skrypt) { const js = document.createElement("script"); js.src = `js/motywy/${M.nazwa}.js`; js.defer = true; document.head.appendChild(js); }
+    }
+  }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
   /* Adresy podstron są bez końcówki .html (highline.com.pl/kontakt). „czysta” sprowadza adres do takiej postaci. */
   const czysta = (p) => String(p || "").replace(/^\.\//, "").replace(/\.html$/, "").replace(/^index$/, "");

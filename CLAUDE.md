@@ -68,6 +68,20 @@ Charakter: spokojna elegancja, „zmierzch na papierze”: szałwia → głębok
   elementy dopisuj tam, nie twórz własnych animacji. Na telefonie nic się nie unosi po dotknięciu. Mapa ma własny efekt „wycinanki z papieru” (`warstwaUniesienia` w `js/mapa.js`, style na końcu `css/style.css`).
 - Sprawdź wygląd na komputerze **i na telefonie** (390 px szerokości).
 
+## 4a. Motywy sezonowe (święta, promocje, wydarzenia) – zawsze jako nakładka
+
+Motyw ma się dać wyłączyć jedną linijką, bez sprzątania po stronie. Dlatego:
+- **Nie zmieniaj** istniejących plików HTML, `css/style.css` ani innych skryptów strony na potrzeby motywu.
+- Cały wygląd motywu wpisz do **`css/motywy/NAZWA.css`** (NAZWA małymi literami, bez polskich znaków, np. `swieta`).
+  Każdą regułę zacznij od `html[data-motyw="NAZWA"]`, np. `html[data-motyw="swieta"] .hero { … }` – wtedy działa tylko przy włączonym motywie.
+- Ruch (np. padający śnieg) – opcjonalnie w **`js/motywy/NAZWA.js`**. Ma być delikatny, nie zasłaniać treści ani przycisków,
+  nie przechwytywać kliknięć (`pointer-events: none`), działać na telefonie i wyłączać się przy `prefers-reduced-motion`.
+- Włącz motyw w `js/ustawienia.js` → `motyw: { nazwa: "NAZWA", od: "RRRR-MM-DD", do: "RRRR-MM-DD", skrypt: true/false }`.
+  Zawsze ustaw datę końca (`do`) – zapytaj o nią, jeśli jej nie podano. Po tej dacie motyw sam znika.
+- **Usunięcie motywu:** w `js/ustawienia.js` wpisz `motyw: null` i usuń pliki `css/motywy/NAZWA.css` oraz `js/motywy/NAZWA.js`.
+  Nic więcej nie trzeba ruszać. Na raz działa jeden motyw.
+- Do testów podglądu ustaw tymczasowo daty obejmujące dzisiejszy dzień, a przed publikacją wpisz właściwe.
+
 ## 5. Jak wprowadzić zmianę – krok po kroku
 
 1. Pobierz aktualny kod: `git clone https://github.com/HighlineCyber/highline-www.git`
