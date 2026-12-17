@@ -88,7 +88,7 @@ window.HIGHLINE = {
      Włącza się sam od dnia "od" do dnia "do" włącznie (format RRRR-MM-DD), na wszystkich podstronach.
      Przykład:  motyw: { nazwa: "swieta", od: "2026-12-10", do: "2027-01-06", skrypt: true },
      Brak motywu = null. Usunięcie motywu: wpisz tu null i usuń jego pliki z css/motywy/ i js/motywy/. */
-  motyw: null,
+  motyw: { nazwa: "swieta", od: "2026-12-17", do: "2027-01-03", skrypt: true },
 
   /* --- Menu --- */
   menu: [
