@@ -1894,3 +1894,8 @@ select::-ms-expand { display: none; }
 /* Kursy językowe, Rytm nauki (17.12.2026): kafel „Na koniec” na całą szerokość pod dwoma etapami */
 .j-rytm__etap--final { grid-column: 1 / -1; }
 .j-rytm__final { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Kursy językowe, „Program jest dla Ciebie, jeśli” (17.12.2026): dopisek pod immersją */
+.j-dlakogo__polecany { margin: 14px 0 0; font-size: 14.5px; color: var(--zielen); font-weight: 600; }
+/* Kursy językowe, karta „Dla firm” (17.12.2026): cena „od 195 zł” w jednej linii */
+.j-cena--od strong { white-space: nowrap; }
