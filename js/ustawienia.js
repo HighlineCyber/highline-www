@@ -113,6 +113,7 @@ window.HIGHLINE = {
     { nazwa: "Akademia ESG", logo: "img/partner-akademia-esg.png", ciemneTlo: true },   // białe logo → ciemny kafelek
     { nazwa: "Chandon Waller", logo: "img/partner-chandon-waller.png", ciemneTlo: true },
     { nazwa: "Komputronik", logo: "img/partner-komputronik.png" },
+    { nazwa: "Kreujemy Internet", logo: "img/partner-kreujemy-internet.png" },
   ],
 
   /* --- Certyfikaty / wiarygodność --- */
