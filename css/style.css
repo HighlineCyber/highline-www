@@ -1890,3 +1890,7 @@ select::-ms-expand { display: none; }
 .woj-dolek { fill: #16210f; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .woj-dolek.on { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .woj-kopia.on { transform: none; } }
+
+/* Kursy językowe, Rytm nauki (17.12.2026): kafel „Na koniec” na całą szerokość pod dwoma etapami */
+.j-rytm__etap--final { grid-column: 1 / -1; }
+.j-rytm__final { margin: 0; font-size: 14px; line-height: 1.5; }
